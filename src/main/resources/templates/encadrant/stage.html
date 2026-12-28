@@ -11,7 +11,7 @@
             <p class="subtitle">
                 Étudiant : <strong th:text="${stage.etudiant.nomComplet}">Étudiant</strong> ·
                 Entreprise : <strong th:text="${stage.entreprise.raisonSociale}">Entreprise</strong> ·
-                <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span>
+                <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut.libelle}">STATUT</span>
             </p>
         </div>
         <a class="btn btn-secondary" th:href="@{/encadrant(enseignantId=${enseignantId})}">← Mes stages encadrés</a>
@@ -33,8 +33,8 @@
                     <tr th:each="et : ${etapes}">
                         <td th:text="${et.ordre}">1</td>
                         <td th:text="${et.titre}">Titre</td>
-                        <td th:text="${et.dateLimite ?: '—'}">—</td>
-                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut}"></span></td>
+                        <td th:text="${et.dateLimite != null ? #temporals.format(et.dateLimite, 'dd/MM/yyyy') : '—'}">—</td>
+                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut.libelle}"></span></td>
                         <td>
                             <form class="inline-form"
                                   th:if="${!stage.estClos() and et.statut.name() == 'A_FAIRE' and enseignantId != null}"
@@ -43,7 +43,7 @@
                                 <input type="hidden" name="enseignantId" th:value="${enseignantId}">
                                 <button type="submit" class="btn btn-success btn-sm">Valider</button>
                             </form>
-                            <small th:if="${et.dateValidation != null}" th:text="${'Validée le ' + et.dateValidation}" style="color:var(--muted);"></small>
+                            <small th:if="${et.dateValidation != null}" th:text="${'Validée le ' + #temporals.format(et.dateValidation, 'dd/MM/yyyy')}" style="color:var(--muted);"></small>
                         </td>
                     </tr>
                     </tbody>
@@ -70,6 +70,7 @@
                     <div class="form-group">
                         <label for="etapeDateLimite">Date limite</label>
                         <input id="etapeDateLimite" type="date" th:field="*{dateLimite}">
+                        <span class="field-error" th:if="${#fields.hasErrors('dateLimite')}" th:errors="*{dateLimite}"></span>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm">Ajouter l'étape</button>
@@ -82,7 +83,7 @@
             <p class="empty-state" th:if="${#lists.isEmpty(observations)}">Aucune observation publiée.</p>
             <div th:each="obs : ${observations}" style="margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type}"></span>
+                    <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type.libelle}"></span>
                     <small style="color:var(--muted);" th:text="${#temporals.format(obs.dateCreation, 'dd/MM/yyyy HH:mm')}"></small>
                 </div>
                 <p style="margin: 0.35rem 0 0;" th:text="${obs.contenu}"></p>
@@ -97,7 +98,7 @@
                 <div class="form-group">
                     <label for="obsType">Type *</label>
                     <select id="obsType" th:field="*{type}" required>
-                        <option th:each="t : ${typesObservation}" th:value="${t}" th:text="${t}"></option>
+                        <option th:each="t : ${typesObservation}" th:value="${t}" th:text="${t.libelle}"></option>
                     </select>
                     <span class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span>
                 </div>

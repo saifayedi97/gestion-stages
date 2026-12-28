@@ -1,5 +1,6 @@
 package tn.iit.stages.controller.mvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,12 +22,15 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.JeuDeTest;
 import tn.iit.stages.model.Enseignant;
 import tn.iit.stages.model.Entreprise;
+import tn.iit.stages.model.Etape;
 import tn.iit.stages.model.Etudiant;
 import tn.iit.stages.model.Stage;
+import tn.iit.stages.model.StatutEtape;
 import tn.iit.stages.service.EnseignantService;
 import tn.iit.stages.service.EntrepriseService;
 import tn.iit.stages.service.EtudiantService;
 import tn.iit.stages.service.StageService;
+import tn.iit.stages.service.SuiviEncadrantService;
 
 /** Tests MockMvc des contrôleurs MVC et du rendu Thymeleaf (partie SSR). */
 @SpringBootTest
@@ -45,6 +49,8 @@ class MvcControllerTest {
     private EntrepriseService entrepriseService;
     @Autowired
     private StageService stageService;
+    @Autowired
+    private SuiviEncadrantService suiviEncadrantService;
 
     private Etudiant etudiant;
     private Enseignant enseignant;
@@ -150,5 +156,59 @@ class MvcControllerTest {
                         .param("description", "Maquettes Thymeleaf terminées"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attributeExists("succes"));
+    }
+
+    @Test
+    void formulaireDeModificationReprendLesDatesDuStage() throws Exception {
+        mockMvc.perform(get("/admin/stages/" + stage.getId() + "/modifier"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"2027-02-01\"")))
+                .andExpect(content().string(containsString("value=\"2027-06-30\"")));
+    }
+
+    @Test
+    void modificationSansEntrepriseReafficheLeFormulaire() throws Exception {
+        mockMvc.perform(post("/admin/stages/" + stage.getId())
+                        .param("sujet", "Nouveau sujet")
+                        .param("dateDebut", "2027-02-01")
+                        .param("dateFin", "2027-06-30")
+                        .param("entrepriseId", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/stages/formulaire"))
+                .andExpect(model().attributeExists("erreur"));
+    }
+
+    @Test
+    void statutEnvoyeAvecUneNouvelleEtapeEstIgnore() throws Exception {
+        stageService.affecterEncadrant(stage.getId(), enseignant.getId());
+
+        mockMvc.perform(post("/encadrant/stages/" + stage.getId() + "/etapes")
+                        .param("enseignantId", enseignant.getId().toString())
+                        .param("titre", "Conception")
+                        .param("ordre", "1")
+                        .param("statut", "VALIDEE"))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(suiviEncadrantService.listerEtapes(stage.getId()))
+                .extracting(Etape::getStatut).containsExactly(StatutEtape.A_FAIRE);
+    }
+
+    @Test
+    void etapeDUnAutreStageRenvoie404() throws Exception {
+        Stage autreStage = demarrerUnAutreStage("MVC-02");
+        Etape etape = suiviEncadrantService.ajouterEtape(
+                autreStage.getId(), enseignant.getId(), new Etape("Conception", 1, null));
+        stageService.affecterEncadrant(stage.getId(), enseignant.getId());
+
+        mockMvc.perform(post("/encadrant/stages/" + stage.getId() + "/etapes/" + etape.getId() + "/valider")
+                        .param("enseignantId", enseignant.getId().toString()))
+                .andExpect(status().isNotFound());
+    }
+
+    private Stage demarrerUnAutreStage(String matricule) {
+        Etudiant autre = etudiantService.creer(JeuDeTest.etudiant(matricule));
+        Stage autreStage = stageService.creer(JeuDeTest.stage(), autre.getId(), entreprise.getId());
+        stageService.affecterEncadrant(autreStage.getId(), enseignant.getId());
+        return stageService.demarrer(autreStage.getId());
     }
 }

@@ -4,7 +4,9 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +25,12 @@ public class EntrepriseMvcController {
 
     public EntrepriseMvcController(EntrepriseService entrepriseService) {
         this.entrepriseService = entrepriseService;
+    }
+
+    /** Seuls les champs du formulaire sont liés : le statut ou les relations ne viennent jamais de la requête. */
+    @InitBinder("entreprise")
+    void limiterChampsEntreprise(WebDataBinder binder) {
+        binder.setAllowedFields("raisonSociale", "secteur", "ville", "adresse", "email", "telephone");
     }
 
     @GetMapping

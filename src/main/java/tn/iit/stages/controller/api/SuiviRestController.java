@@ -62,7 +62,7 @@ public class SuiviRestController {
     public EtapeDto validerEtape(@PathVariable Long stageId, @PathVariable Long etapeId,
             @RequestParam Long enseignantId) {
         stageService.trouver(stageId);
-        return EtapeDto.depuis(suiviEncadrantService.validerEtape(etapeId, enseignantId));
+        return EtapeDto.depuis(suiviEncadrantService.validerEtape(stageId, etapeId, enseignantId));
     }
 
     // --- Réunions ---
@@ -85,7 +85,7 @@ public class SuiviRestController {
             @Valid @RequestBody ReunionRequest request) {
         stageService.trouver(stageId);
         return ReunionDto.depuis(
-                suiviEncadrantService.modifierReunion(reunionId, request.enseignantId(), request.versEntite()));
+                suiviEncadrantService.modifierReunion(stageId, reunionId, request.enseignantId(), request.versEntite()));
     }
 
     @DeleteMapping("/reunions/{reunionId}")
@@ -93,7 +93,7 @@ public class SuiviRestController {
     public void supprimerReunion(@PathVariable Long stageId, @PathVariable Long reunionId,
             @RequestParam Long enseignantId) {
         stageService.trouver(stageId);
-        suiviEncadrantService.supprimerReunion(reunionId, enseignantId);
+        suiviEncadrantService.supprimerReunion(stageId, reunionId, enseignantId);
     }
 
     // --- Observations ---

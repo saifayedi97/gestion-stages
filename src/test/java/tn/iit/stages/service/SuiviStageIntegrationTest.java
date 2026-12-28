@@ -59,7 +59,7 @@ class SuiviStageIntegrationTest {
         demarrerLeStage();
         Etape etape = suiviEncadrantService.ajouterEtape(stageId, encadrantId, uneEtape());
         suiviEtudiantService.declarerAvancement(stageId, etudiantId, new Avancement(100, "Terminé"));
-        suiviEncadrantService.validerEtape(etape.getId(), encadrantId);
+        suiviEncadrantService.validerEtape(stageId, etape.getId(), encadrantId);
 
         Stage termine = stageService.terminer(stageId);
 

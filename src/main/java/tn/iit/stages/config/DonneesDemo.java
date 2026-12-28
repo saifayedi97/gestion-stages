@@ -77,7 +77,7 @@ public class DonneesDemo implements CommandLineRunner {
         LocalDate aujourdHui = LocalDate.now();
         Etape analyse = suiviEncadrantService.ajouterEtape(stageId, enseignantId,
                 new Etape("Analyse des besoins", 1, aujourdHui.minusWeeks(1)));
-        suiviEncadrantService.validerEtape(analyse.getId(), enseignantId);
+        suiviEncadrantService.validerEtape(stageId, analyse.getId(), enseignantId);
         suiviEncadrantService.ajouterEtape(stageId, enseignantId,
                 new Etape("Conception", 2, aujourdHui.plusWeeks(2)));
         suiviEncadrantService.planifierReunion(stageId, enseignantId,

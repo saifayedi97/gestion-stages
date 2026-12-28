@@ -53,10 +53,11 @@ public class SuiviEncadrantService {
     }
 
     @Transactional
-    public Etape validerEtape(Long etapeId, Long enseignantId) {
+    public Etape validerEtape(Long stageId, Long etapeId, Long enseignantId) {
         Etape etape = etapeRepository.findById(etapeId)
+                .filter(e -> e.getStage().getId().equals(stageId))
                 .orElseThrow(() -> new RessourceIntrouvableException("Étape", etapeId));
-        trouverStageEncadre(etape.getStage().getId(), enseignantId);
+        trouverStageEncadre(stageId, enseignantId);
         if (etape.getStatut() == StatutEtape.VALIDEE) {
             throw new RegleMetierException("Cette étape est déjà validée");
         }
@@ -72,8 +73,8 @@ public class SuiviEncadrantService {
     }
 
     @Transactional
-    public Reunion modifierReunion(Long reunionId, Long enseignantId, Reunion modifiee) {
-        Reunion reunion = trouverReunion(reunionId, enseignantId);
+    public Reunion modifierReunion(Long stageId, Long reunionId, Long enseignantId, Reunion modifiee) {
+        Reunion reunion = trouverReunion(stageId, reunionId, enseignantId);
         reunion.setDateHeure(modifiee.getDateHeure());
         reunion.setLieu(modifiee.getLieu());
         reunion.setOrdreDuJour(modifiee.getOrdreDuJour());
@@ -82,8 +83,8 @@ public class SuiviEncadrantService {
     }
 
     @Transactional
-    public void supprimerReunion(Long reunionId, Long enseignantId) {
-        reunionRepository.delete(trouverReunion(reunionId, enseignantId));
+    public void supprimerReunion(Long stageId, Long reunionId, Long enseignantId) {
+        reunionRepository.delete(trouverReunion(stageId, reunionId, enseignantId));
     }
 
     @Transactional
@@ -93,10 +94,11 @@ public class SuiviEncadrantService {
         return observationRepository.save(observation);
     }
 
-    private Reunion trouverReunion(Long reunionId, Long enseignantId) {
+    private Reunion trouverReunion(Long stageId, Long reunionId, Long enseignantId) {
         Reunion reunion = reunionRepository.findById(reunionId)
+                .filter(r -> r.getStage().getId().equals(stageId))
                 .orElseThrow(() -> new RessourceIntrouvableException("Réunion", reunionId));
-        trouverStageEncadre(reunion.getStage().getId(), enseignantId);
+        trouverStageEncadre(stageId, enseignantId);
         return reunion;
     }
 

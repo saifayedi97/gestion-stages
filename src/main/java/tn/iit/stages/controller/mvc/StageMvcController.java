@@ -4,7 +4,9 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,6 +43,12 @@ public class StageMvcController {
         this.enseignantService = enseignantService;
         this.suiviEncadrantService = suiviEncadrantService;
         this.suiviEtudiantService = suiviEtudiantService;
+    }
+
+    /** Seuls les champs du formulaire sont liés : le statut ou les relations ne viennent jamais de la requête. */
+    @InitBinder("stage")
+    void limiterChampsStage(WebDataBinder binder) {
+        binder.setAllowedFields("sujet", "description", "dateDebut", "dateFin");
     }
 
     @GetMapping
@@ -121,9 +129,12 @@ public class StageMvcController {
     public String modifier(@PathVariable Long id,
             @Valid @ModelAttribute("stage") Stage stage,
             BindingResult resultat,
-            @RequestParam Long entrepriseId,
+            @RequestParam(required = false) Long entrepriseId,
             Model model, RedirectAttributes flash) {
-        if (resultat.hasErrors()) {
+        if (entrepriseId == null || resultat.hasErrors()) {
+            if (entrepriseId == null) {
+                model.addAttribute("erreur", "L'entreprise est obligatoire.");
+            }
             model.addAttribute("stageId", id);
             model.addAttribute("entrepriseId", entrepriseId);
             model.addAttribute("edition", true);
@@ -146,8 +157,12 @@ public class StageMvcController {
 
     @PostMapping("/{id}/encadrant")
     public String affecterEncadrant(@PathVariable Long id,
-            @RequestParam Long enseignantId,
+            @RequestParam(required = false) Long enseignantId,
             RedirectAttributes flash) {
+        if (enseignantId == null) {
+            flash.addFlashAttribute("erreur", "Choisissez un encadrant.");
+            return "redirect:/admin/stages/" + id;
+        }
         try {
             stageService.affecterEncadrant(id, enseignantId);
             flash.addFlashAttribute("succes", "Encadrant affecté au stage.");

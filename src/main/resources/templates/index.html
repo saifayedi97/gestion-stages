@@ -97,8 +97,8 @@
                     <td th:text="${stage.etudiant.nomComplet}">Étudiant</td>
                     <td th:text="${stage.entreprise.raisonSociale}">Entreprise</td>
                     <td th:text="${stage.encadrant != null ? stage.encadrant.nomComplet : 'Non affecté'}">Encadrant</td>
-                    <td th:text="${stage.dateDebut + ' → ' + stage.dateFin}">Dates</td>
-                    <td><span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span></td>
+                    <td th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(stage.dateFin, 'dd/MM/yyyy')}">Dates</td>
+                    <td><span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut.libelle}">STATUT</span></td>
                 </tr>
                 </tbody>
             </table>

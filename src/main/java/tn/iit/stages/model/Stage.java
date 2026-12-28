@@ -19,6 +19,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * Stage d'un étudiant dans une entreprise. C'est l'entité centrale du domaine :
@@ -41,9 +42,11 @@ public class Stage {
     private String description;
 
     @NotNull(message = "La date de début est obligatoire")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateDebut;
 
     @NotNull(message = "La date de fin est obligatoire")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateFin;
 
     @Enumerated(EnumType.STRING)

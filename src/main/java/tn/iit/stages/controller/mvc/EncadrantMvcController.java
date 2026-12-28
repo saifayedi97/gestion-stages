@@ -5,7 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,6 +45,27 @@ public class EncadrantMvcController {
         this.suiviEtudiantService = suiviEtudiantService;
     }
 
+    /** Seuls les champs du formulaire sont liés : le statut ou les relations ne viennent jamais de la requête. */
+    @InitBinder("nouvelleEtape")
+    void limiterChampsNouvelleEtape(WebDataBinder binder) {
+        binder.setAllowedFields("titre", "ordre", "dateLimite");
+    }
+
+    @InitBinder("nouvelleReunion")
+    void limiterChampsNouvelleReunion(WebDataBinder binder) {
+        binder.setAllowedFields("dateHeure", "lieu", "ordreDuJour");
+    }
+
+    @InitBinder("reunion")
+    void limiterChampsReunion(WebDataBinder binder) {
+        binder.setAllowedFields("dateHeure", "lieu", "ordreDuJour", "compteRendu");
+    }
+
+    @InitBinder("nouvelleObservation")
+    void limiterChampsNouvelleObservation(WebDataBinder binder) {
+        binder.setAllowedFields("type", "contenu");
+    }
+
     @GetMapping
     public String index(@RequestParam(required = false) Long enseignantId, Model model) {
         List<Enseignant> enseignants = enseignantService.lister();
@@ -69,7 +92,7 @@ public class EncadrantMvcController {
                 : (stage.getEncadrant() != null ? stage.getEncadrant().getId() : null);
 
         remplirModeleStage(model, stage, idEncadrant);
-        model.addAttribute("nouvelleEtape", new Etape());
+        model.addAttribute("nouvelleEtape", etapeSuivante(stage.getId()));
         model.addAttribute("nouvelleReunion", new Reunion());
         model.addAttribute("nouvelleObservation", new Observation());
         return "encadrant/stage";
@@ -101,7 +124,7 @@ public class EncadrantMvcController {
             @RequestParam Long enseignantId,
             RedirectAttributes flash) {
         try {
-            suiviEncadrantService.validerEtape(etapeId, enseignantId);
+            suiviEncadrantService.validerEtape(stageId, etapeId, enseignantId);
             flash.addFlashAttribute("succes", "Étape validée.");
         } catch (RegleMetierException ex) {
             flash.addFlashAttribute("erreur", ex.getMessage());
@@ -116,7 +139,7 @@ public class EncadrantMvcController {
             BindingResult resultat, Model model, RedirectAttributes flash) {
         if (resultat.hasErrors()) {
             remplirModeleStage(model, stageService.trouver(stageId), enseignantId);
-            model.addAttribute("nouvelleEtape", new Etape());
+            model.addAttribute("nouvelleEtape", etapeSuivante(stageId));
             model.addAttribute("nouvelleObservation", new Observation());
             return "encadrant/stage";
         }
@@ -158,7 +181,7 @@ public class EncadrantMvcController {
             return "encadrant/reunion-formulaire";
         }
         try {
-            suiviEncadrantService.modifierReunion(reunionId, enseignantId, reunion);
+            suiviEncadrantService.modifierReunion(stageId, reunionId, enseignantId, reunion);
             flash.addFlashAttribute("succes", "Réunion mise à jour.");
             return "redirect:/encadrant/stages/" + stageId + "?enseignantId=" + enseignantId;
         } catch (RegleMetierException ex) {
@@ -176,7 +199,7 @@ public class EncadrantMvcController {
             @RequestParam Long enseignantId,
             RedirectAttributes flash) {
         try {
-            suiviEncadrantService.supprimerReunion(reunionId, enseignantId);
+            suiviEncadrantService.supprimerReunion(stageId, reunionId, enseignantId);
             flash.addFlashAttribute("succes", "Réunion supprimée.");
         } catch (RegleMetierException ex) {
             flash.addFlashAttribute("erreur", ex.getMessage());
@@ -191,7 +214,7 @@ public class EncadrantMvcController {
             BindingResult resultat, Model model, RedirectAttributes flash) {
         if (resultat.hasErrors()) {
             remplirModeleStage(model, stageService.trouver(stageId), enseignantId);
-            model.addAttribute("nouvelleEtape", new Etape());
+            model.addAttribute("nouvelleEtape", etapeSuivante(stageId));
             model.addAttribute("nouvelleReunion", new Reunion());
             return "encadrant/stage";
         }
@@ -202,6 +225,13 @@ public class EncadrantMvcController {
             flash.addFlashAttribute("erreur", ex.getMessage());
         }
         return "redirect:/encadrant/stages/" + stageId + "?enseignantId=" + enseignantId;
+    }
+
+    /** Prépare le formulaire d'étape avec le prochain numéro d'ordre. */
+    private Etape etapeSuivante(Long stageId) {
+        Etape etape = new Etape();
+        etape.setOrdre(suiviEncadrantService.listerEtapes(stageId).size() + 1);
+        return etape;
     }
 
     private void remplirModeleStage(Model model, Stage stage, Long enseignantId) {

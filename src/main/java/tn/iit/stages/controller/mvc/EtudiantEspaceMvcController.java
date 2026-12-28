@@ -5,7 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +40,17 @@ public class EtudiantEspaceMvcController {
         this.stageService = stageService;
         this.suiviEncadrantService = suiviEncadrantService;
         this.suiviEtudiantService = suiviEtudiantService;
+    }
+
+    /** Seuls les champs du formulaire sont liés : le statut ou les relations ne viennent jamais de la requête. */
+    @InitBinder("nouvelAvancement")
+    void limiterChampsNouvelAvancement(WebDataBinder binder) {
+        binder.setAllowedFields("pourcentage", "description");
+    }
+
+    @InitBinder("nouveauLivrable")
+    void limiterChampsNouveauLivrable(WebDataBinder binder) {
+        binder.setAllowedFields("titre", "lien", "description");
     }
 
     @GetMapping

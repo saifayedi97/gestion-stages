@@ -63,8 +63,8 @@
                     <td th:text="${s.etudiant.nomComplet}">Étudiant</td>
                     <td th:text="${s.entreprise.raisonSociale}">Entreprise</td>
                     <td th:text="${s.encadrant != null ? s.encadrant.nomComplet : 'Non affecté'}">Encadrant</td>
-                    <td th:text="${s.dateDebut + ' → ' + s.dateFin}">Dates</td>
-                    <td><span class="badge" th:classappend="'badge-' + ${s.statut}" th:text="${s.statut}">STATUT</span></td>
+                    <td th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(s.dateFin, 'dd/MM/yyyy')}">Dates</td>
+                    <td><span class="badge" th:classappend="'badge-' + ${s.statut}" th:text="${s.statut.libelle}">STATUT</span></td>
                     <td>
                         <div class="actions">
                             <a class="btn btn-primary btn-sm" th:href="@{/admin/stages/{id}(id=${s.id})}">Détails</a>

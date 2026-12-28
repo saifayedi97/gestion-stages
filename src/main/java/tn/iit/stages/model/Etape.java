@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * Étape de progression d'un stage, validée par l'encadrant.
@@ -32,6 +33,7 @@ public class Etape {
     @Positive(message = "L'ordre doit être positif")
     private int ordre;
 
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateLimite;
 
     @Enumerated(EnumType.STRING)

@@ -11,7 +11,7 @@
             <p class="subtitle">
                 Entreprise : <strong th:text="${stage.entreprise.raisonSociale}">Entreprise</strong> ·
                 Encadrant : <strong th:text="${stage.encadrant != null ? stage.encadrant.nomComplet : 'Non affecté'}">Encadrant</strong> ·
-                <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span>
+                <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut.libelle}">STATUT</span>
             </p>
         </div>
         <a class="btn btn-secondary" th:href="@{/etudiant(etudiantId=${etudiantId})}">← Mes stages</a>
@@ -20,7 +20,7 @@
     <div th:replace="~{fragments/layout :: messages}"></div>
 
     <div class="alert alert-warning" th:if="${stage.statut.name() != 'EN_COURS'}">
-        La déclaration d'avancement et le dépôt de livrables ne sont autorisés que lorsque le stage est <strong>EN_COURS</strong>.
+        La déclaration d'avancement et le dépôt de livrables ne sont autorisés que lorsque le stage est <strong>en cours</strong>.
     </div>
 
     <div class="grid-2">
@@ -105,8 +105,8 @@
                     <tr th:each="et : ${etapes}">
                         <td th:text="${et.ordre}">1</td>
                         <td th:text="${et.titre}">Titre</td>
-                        <td th:text="${et.dateLimite ?: '—'}">—</td>
-                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut}"></span></td>
+                        <td th:text="${et.dateLimite != null ? #temporals.format(et.dateLimite, 'dd/MM/yyyy') : '—'}">—</td>
+                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut.libelle}"></span></td>
                     </tr>
                     </tbody>
                 </table>
@@ -127,7 +127,7 @@
             <p class="empty-state" th:if="${#lists.isEmpty(observations)}">Aucune observation pour le moment.</p>
             <div th:each="obs : ${observations}" style="margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type}"></span>
+                    <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type.libelle}"></span>
                     <small style="color:var(--muted);" th:text="${#temporals.format(obs.dateCreation, 'dd/MM/yyyy HH:mm')}"></small>
                 </div>
                 <p style="margin: 0.35rem 0 0;" th:text="${obs.contenu}"></p>

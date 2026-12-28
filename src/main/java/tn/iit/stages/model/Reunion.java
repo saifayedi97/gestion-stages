@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * Réunion de suivi entre l'encadrant et l'étudiant.
@@ -26,6 +27,7 @@ public class Reunion {
     private Long id;
 
     @NotNull(message = "La date de la réunion est obligatoire")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dateHeure;
 
     @NotBlank(message = "Le lieu est obligatoire")

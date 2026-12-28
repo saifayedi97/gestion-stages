@@ -9,7 +9,7 @@
         <div>
             <h1 th:text="${stage.sujet}">Sujet du stage</h1>
             <p class="subtitle">
-                Statut : <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span>
+                Statut : <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut.libelle}">STATUT</span>
             </p>
         </div>
         <div class="actions">
@@ -37,7 +37,7 @@
             </div>
             <div class="meta-item">
                 <strong>Période</strong>
-                <span th:text="${stage.dateDebut + ' → ' + stage.dateFin}">Période</span>
+                <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(stage.dateFin, 'dd/MM/yyyy')}">Période</span>
             </div>
         </div>
         <p th:if="${stage.description}" th:text="${stage.description}" style="margin-top: 0.75rem;"></p>
@@ -84,8 +84,8 @@
                     <tr th:each="et : ${etapes}">
                         <td th:text="${et.ordre}">1</td>
                         <td th:text="${et.titre}">Titre</td>
-                        <td th:text="${et.dateLimite ?: '—'}">—</td>
-                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut}">STATUT</span></td>
+                        <td th:text="${et.dateLimite != null ? #temporals.format(et.dateLimite, 'dd/MM/yyyy') : '—'}">—</td>
+                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut.libelle}">STATUT</span></td>
                     </tr>
                     </tbody>
                 </table>
@@ -120,7 +120,7 @@
             <h3>Observations (<span th:text="${#lists.size(observations)}">0</span>)</h3>
             <p class="empty-state" th:if="${#lists.isEmpty(observations)}">Aucune observation.</p>
             <div th:each="obs : ${observations}" style="margin-bottom: 0.65rem;">
-                <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type}"></span>
+                <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type.libelle}"></span>
                 <span th:text="${obs.contenu}" style="margin-left: 0.35rem;"></span>
             </div>
 
