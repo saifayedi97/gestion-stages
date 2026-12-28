@@ -2,7 +2,7 @@ name: Vérification
 
 on:
   push:
-    branches: [main]
+    branches: [verification-temporaire]
   pull_request:
 
 permissions:
@@ -34,6 +34,11 @@ jobs:
         run: |
           docker compose ps
           docker compose exec -T db sh -c 'mysql -ustages -p"$MYSQL_PASSWORD" gestion_stages -e "select id, sujet, statut from stages"'
+      - name: Captures
+        run: |
+          pip install -q playwright
+          python3 captures.py
+          for f in captures/*.jpg; do echo "@@DEBUT $(basename $f)"; base64 -w 3000 $f; echo "@@FIN"; done
       - name: Afficher les journaux en cas d'échec
         if: failure()
         run: docker compose logs
