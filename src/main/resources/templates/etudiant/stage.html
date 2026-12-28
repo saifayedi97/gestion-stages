@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('etudiant')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 th:text="${stage.sujet}">Sujet du stage</h1>
+            <p class="subtitle">
+                Entreprise : <strong th:text="${stage.entreprise.raisonSociale}">Entreprise</strong> ·
+                Encadrant : <strong th:text="${stage.encadrant != null ? stage.encadrant.nomComplet : 'Non affecté'}">Encadrant</strong> ·
+                <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span>
+            </p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/etudiant(etudiantId=${etudiantId})}">← Mes stages</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="alert alert-warning" th:if="${stage.statut.name() != 'EN_COURS'}">
+        La déclaration d'avancement et le dépôt de livrables ne sont autorisés que lorsque le stage est <strong>EN_COURS</strong>.
+    </div>
+
+    <div class="grid-2">
+        <!-- Déclarer un avancement -->
+        <section class="card">
+            <h2>Avancements déclarés</h2>
+            <p class="empty-state" th:if="${#lists.isEmpty(avancements)}">Aucun avancement déclaré.</p>
+            <div th:each="av : ${avancements}" style="margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between;">
+                    <strong th:text="${av.pourcentage + ' %'}"></strong>
+                    <small style="color:var(--muted);" th:text="${#temporals.format(av.dateDeclaration, 'dd/MM/yyyy HH:mm')}"></small>
+                </div>
+                <div class="progress"><div class="progress-bar" th:style="'width:' + ${av.pourcentage} + '%'"></div></div>
+                <p style="margin: 0.25rem 0 0;" th:text="${av.description}"></p>
+            </div>
+
+            <form th:if="${stage.statut.name() == 'EN_COURS'}"
+                  th:action="@{/etudiant/stages/{sid}/avancements(sid=${stage.id})}"
+                  th:object="${nouvelAvancement}" method="post" novalidate
+                  style="padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                <h3>Déclarer un avancement</h3>
+                <input type="hidden" name="etudiantId" th:value="${etudiantId}">
+                <div class="form-group">
+                    <label for="pourcentage">Pourcentage (0 à 100) *</label>
+                    <input id="pourcentage" type="number" min="0" max="100" th:field="*{pourcentage}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('pourcentage')}" th:errors="*{pourcentage}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="avDescription">Description *</label>
+                    <textarea id="avDescription" rows="3" th:field="*{description}" required></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer l'avancement</button>
+            </form>
+        </section>
+
+        <!-- Déposer un livrable -->
+        <section class="card">
+            <h2>Livrables déposés</h2>
+            <p class="empty-state" th:if="${#lists.isEmpty(livrables)}">Aucun livrable déposé.</p>
+            <div th:each="liv : ${livrables}" style="margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+                    <a th:href="${liv.lien}" target="_blank" rel="noopener"><strong th:text="${liv.titre}">Livrable</strong></a>
+                    <small style="color:var(--muted);" th:text="${#temporals.format(liv.dateDepot, 'dd/MM/yyyy HH:mm')}"></small>
+                </div>
+                <p style="margin: 0.25rem 0 0; color:var(--muted);" th:if="${liv.description}" th:text="${liv.description}"></p>
+            </div>
+
+            <form th:if="${stage.statut.name() == 'EN_COURS'}"
+                  th:action="@{/etudiant/stages/{sid}/livrables(sid=${stage.id})}"
+                  th:object="${nouveauLivrable}" method="post" novalidate
+                  style="padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                <h3>Déposer un livrable</h3>
+                <input type="hidden" name="etudiantId" th:value="${etudiantId}">
+                <div class="form-group">
+                    <label for="livTitre">Titre *</label>
+                    <input id="livTitre" type="text" th:field="*{titre}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="livLien">Lien URL (https://...) *</label>
+                    <input id="livLien" type="url" th:field="*{lien}" placeholder="https://example.com/rapport.pdf" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('lien')}" th:errors="*{lien}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="livDesc">Description</label>
+                    <input id="livDesc" type="text" th:field="*{description}">
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Déposer le livrable</button>
+            </form>
+        </section>
+
+        <!-- Étapes & Réunions -->
+        <section class="card">
+            <h2>Étapes définies par l'encadrant</h2>
+            <p class="empty-state" th:if="${#lists.isEmpty(etapes)}">Aucune étape définie.</p>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(etapes)}">
+                <table>
+                    <thead><tr><th>#</th><th>Titre</th><th>Échéance</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    <tr th:each="et : ${etapes}">
+                        <td th:text="${et.ordre}">1</td>
+                        <td th:text="${et.titre}">Titre</td>
+                        <td th:text="${et.dateLimite ?: '—'}">—</td>
+                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin-top: 1.25rem;">Réunions planifiées</h3>
+            <p class="empty-state" th:if="${#lists.isEmpty(reunions)}">Aucune réunion planifiée.</p>
+            <div th:each="r : ${reunions}" style="margin-bottom: 0.7rem;">
+                <strong th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm') + ' · ' + r.lieu}"></strong>
+                <p style="margin: 0.2rem 0;" th:text="${r.ordreDuJour}"></p>
+                <small style="color:var(--muted);" th:if="${r.compteRendu}" th:text="'Compte rendu : ' + ${r.compteRendu}"></small>
+            </div>
+        </section>
+
+        <!-- Observations -->
+        <section class="card">
+            <h2>Observations de l'encadrant</h2>
+            <p class="empty-state" th:if="${#lists.isEmpty(observations)}">Aucune observation pour le moment.</p>
+            <div th:each="obs : ${observations}" style="margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type}"></span>
+                    <small style="color:var(--muted);" th:text="${#temporals.format(obs.dateCreation, 'dd/MM/yyyy HH:mm')}"></small>
+                </div>
+                <p style="margin: 0.35rem 0 0;" th:text="${obs.contenu}"></p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

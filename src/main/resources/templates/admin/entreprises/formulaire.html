@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${edition} ? 'Modifier une entreprise' : 'Nouvelle entreprise')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('entreprises')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <h1 th:text="${edition} ? 'Modifier une entreprise' : 'Nouvelle entreprise'">Entreprise</h1>
+        <a class="btn btn-secondary" th:href="@{/admin/entreprises}">← Retour à la liste</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <form th:action="${edition} ? @{/admin/entreprises/{id}(id=${entrepriseId})} : @{/admin/entreprises}"
+              th:object="${entreprise}" method="post" novalidate>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="raisonSociale">Raison sociale *</label>
+                    <input id="raisonSociale" type="text" th:field="*{raisonSociale}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('raisonSociale')}" th:errors="*{raisonSociale}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="secteur">Secteur d'activité *</label>
+                    <input id="secteur" type="text" th:field="*{secteur}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('secteur')}" th:errors="*{secteur}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="ville">Ville *</label>
+                    <input id="ville" type="text" th:field="*{ville}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('ville')}" th:errors="*{ville}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="adresse">Adresse</label>
+                    <input id="adresse" type="text" th:field="*{adresse}">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}">
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="telephone">Téléphone</label>
+                    <input id="telephone" type="text" th:field="*{telephone}">
+                </div>
+            </div>
+            <div class="actions" style="margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary" th:text="${edition} ? 'Enregistrer' : 'Créer'">Enregistrer</button>
+                <a class="btn btn-secondary" th:href="@{/admin/entreprises}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

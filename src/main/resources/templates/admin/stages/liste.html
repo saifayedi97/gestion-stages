@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stages')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('stages')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Stages &amp; statistiques</h1>
+            <p class="subtitle">Suivi global des stages, affectation des encadrants et cycle de vie.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/stages/nouveau}">+ Nouveau stage</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total</div>
+            <div class="stat-value" th:text="${statistiques.total()}">0</div>
+        </div>
+        <div class="stat-card stat-planifie">
+            <div class="stat-label">Planifiés</div>
+            <div class="stat-value" th:text="${statistiques.parStatut().get(T(tn.iit.stages.model.StatutStage).PLANIFIE)}">0</div>
+        </div>
+        <div class="stat-card stat-en-cours">
+            <div class="stat-label">En cours</div>
+            <div class="stat-value" th:text="${statistiques.parStatut().get(T(tn.iit.stages.model.StatutStage).EN_COURS)}">0</div>
+        </div>
+        <div class="stat-card stat-termine">
+            <div class="stat-label">Terminés</div>
+            <div class="stat-value" th:text="${statistiques.parStatut().get(T(tn.iit.stages.model.StatutStage).TERMINE)}">0</div>
+        </div>
+        <div class="stat-card stat-annule">
+            <div class="stat-label">Annulés</div>
+            <div class="stat-value" th:text="${statistiques.parStatut().get(T(tn.iit.stages.model.StatutStage).ANNULE)}">0</div>
+        </div>
+        <div class="stat-card stat-alerte">
+            <div class="stat-label">Sans encadrant</div>
+            <div class="stat-value" th:text="${statistiques.sansEncadrant()}">0</div>
+        </div>
+    </div>
+
+    <section class="card">
+        <p class="empty-state" th:if="${#lists.isEmpty(stages)}">Aucun stage enregistré.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(stages)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Sujet</th>
+                    <th>Étudiant</th>
+                    <th>Entreprise</th>
+                    <th>Encadrant</th>
+                    <th>Période</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${stages}">
+                    <td><a th:href="@{/admin/stages/{id}(id=${s.id})}" th:text="${s.sujet}">Sujet</a></td>
+                    <td th:text="${s.etudiant.nomComplet}">Étudiant</td>
+                    <td th:text="${s.entreprise.raisonSociale}">Entreprise</td>
+                    <td th:text="${s.encadrant != null ? s.encadrant.nomComplet : 'Non affecté'}">Encadrant</td>
+                    <td th:text="${s.dateDebut + ' → ' + s.dateFin}">Dates</td>
+                    <td><span class="badge" th:classappend="'badge-' + ${s.statut}" th:text="${s.statut}">STATUT</span></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-primary btn-sm" th:href="@{/admin/stages/{id}(id=${s.id})}">Détails</a>
+                            <a class="btn btn-secondary btn-sm" th:if="${!s.estClos()}" th:href="@{/admin/stages/{id}/modifier(id=${s.id})}">Modifier</a>
+                            <form class="inline-form" th:action="@{/admin/stages/{id}/supprimer(id=${s.id})}" method="post"
+                                  onsubmit="return confirm('Supprimer ce stage et tout son suivi ?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

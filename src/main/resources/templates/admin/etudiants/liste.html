@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiants')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('etudiants')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Étudiants</h1>
+            <p class="subtitle">Gestion des étudiants stagiaires inscrits.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/etudiants/nouveau}">+ Nouvel étudiant</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <p class="empty-state" th:if="${#lists.isEmpty(etudiants)}">Aucun étudiant enregistré.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(etudiants)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Matricule</th>
+                    <th>Nom complet</th>
+                    <th>Email</th>
+                    <th>Filière</th>
+                    <th>Niveau</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${etudiants}">
+                    <td th:text="${e.matricule}">ETU-001</td>
+                    <td th:text="${e.nomComplet}">Nom Prénom</td>
+                    <td th:text="${e.email}">email</td>
+                    <td th:text="${e.filiere}">Filière</td>
+                    <td th:text="${e.niveau}">Niveau</td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-secondary btn-sm" th:href="@{/admin/etudiants/{id}/modifier(id=${e.id})}">Modifier</a>
+                            <form class="inline-form" th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+                                  onsubmit="return confirm('Supprimer cet étudiant ?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

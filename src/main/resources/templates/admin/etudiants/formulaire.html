@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${edition} ? 'Modifier un étudiant' : 'Nouvel étudiant')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('etudiants')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <h1 th:text="${edition} ? 'Modifier un étudiant' : 'Nouvel étudiant'">Étudiant</h1>
+        <a class="btn btn-secondary" th:href="@{/admin/etudiants}">← Retour à la liste</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <form th:action="${edition} ? @{/admin/etudiants/{id}(id=${etudiantId})} : @{/admin/etudiants}"
+              th:object="${etudiant}" method="post" novalidate>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nom">Nom *</label>
+                    <input id="nom" type="text" th:field="*{nom}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="prenom">Prénom *</label>
+                    <input id="prenom" type="text" th:field="*{prenom}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input id="email" type="email" th:field="*{email}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="matricule">Matricule *</label>
+                    <input id="matricule" type="text" th:field="*{matricule}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('matricule')}" th:errors="*{matricule}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="filiere">Filière *</label>
+                    <input id="filiere" type="text" th:field="*{filiere}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('filiere')}" th:errors="*{filiere}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="niveau">Niveau *</label>
+                    <input id="niveau" type="text" th:field="*{niveau}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('niveau')}" th:errors="*{niveau}"></span>
+                </div>
+            </div>
+            <div class="actions" style="margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary" th:text="${edition} ? 'Enregistrer' : 'Créer'">Enregistrer</button>
+                <a class="btn btn-secondary" th:href="@{/admin/etudiants}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

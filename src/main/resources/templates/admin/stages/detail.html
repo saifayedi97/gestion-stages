@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Détail du stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('stages')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 th:text="${stage.sujet}">Sujet du stage</h1>
+            <p class="subtitle">
+                Statut : <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span>
+            </p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-secondary" th:href="@{/admin/stages}">← Liste des stages</a>
+            <a class="btn btn-secondary" th:if="${!stage.estClos()}" th:href="@{/admin/stages/{id}/modifier(id=${stage.id})}">Modifier</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h2>Informations générales</h2>
+        <div class="meta-list">
+            <div class="meta-item">
+                <strong>Étudiant</strong>
+                <span th:text="${stage.etudiant.nomComplet + ' (' + stage.etudiant.matricule + ')'}">Étudiant</span>
+            </div>
+            <div class="meta-item">
+                <strong>Entreprise</strong>
+                <span th:text="${stage.entreprise.raisonSociale + ' — ' + stage.entreprise.ville}">Entreprise</span>
+            </div>
+            <div class="meta-item">
+                <strong>Encadrant</strong>
+                <span th:text="${stage.encadrant != null ? stage.encadrant.nomComplet : 'Non affecté'}">Encadrant</span>
+            </div>
+            <div class="meta-item">
+                <strong>Période</strong>
+                <span th:text="${stage.dateDebut + ' → ' + stage.dateFin}">Période</span>
+            </div>
+        </div>
+        <p th:if="${stage.description}" th:text="${stage.description}" style="margin-top: 0.75rem;"></p>
+
+        <div th:if="${!stage.estClos()}" style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <h3>Affecter un encadrant &amp; cycle de vie</h3>
+            <div class="actions" style="gap: 0.75rem; margin-bottom: 1rem;">
+                <form class="actions" th:action="@{/admin/stages/{id}/encadrant(id=${stage.id})}" method="post">
+                    <select name="enseignantId" required style="width: auto; min-width: 240px;">
+                        <option value="">-- Choisir un encadrant --</option>
+                        <option th:each="ens : ${enseignants}"
+                                th:value="${ens.id}"
+                                th:text="${ens.nomComplet + ' (' + ens.departement + ')'}"
+                                th:selected="${stage.encadrant != null and stage.encadrant.id == ens.id}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-secondary">Affecter</button>
+                </form>
+            </div>
+            <div class="actions">
+                <form class="inline-form" th:if="${stage.statut.name() == 'PLANIFIE'}"
+                      th:action="@{/admin/stages/{id}/demarrer(id=${stage.id})}" method="post">
+                    <button type="submit" class="btn btn-success">Démarrer le stage</button>
+                </form>
+                <form class="inline-form" th:if="${stage.statut.name() == 'EN_COURS'}"
+                      th:action="@{/admin/stages/{id}/terminer(id=${stage.id})}" method="post">
+                    <button type="submit" class="btn btn-primary">Terminer le stage</button>
+                </form>
+                <form class="inline-form" th:action="@{/admin/stages/{id}/annuler(id=${stage.id})}" method="post"
+                      onsubmit="return confirm('Annuler ce stage ? Cette action est irréversible.');">
+                    <button type="submit" class="btn btn-danger">Annuler le stage</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Étapes (<span th:text="${#lists.size(etapes)}">0</span>)</h2>
+            <p class="empty-state" th:if="${#lists.isEmpty(etapes)}">Aucune étape définie.</p>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(etapes)}">
+                <table>
+                    <thead><tr><th>#</th><th>Titre</th><th>Échéance</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    <tr th:each="et : ${etapes}">
+                        <td th:text="${et.ordre}">1</td>
+                        <td th:text="${et.titre}">Titre</td>
+                        <td th:text="${et.dateLimite ?: '—'}">—</td>
+                        <td><span class="badge" th:classappend="'badge-' + ${et.statut}" th:text="${et.statut}">STATUT</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Avancements (<span th:text="${#lists.size(avancements)}">0</span>)</h2>
+            <p class="empty-state" th:if="${#lists.isEmpty(avancements)}">Aucun avancement déclaré.</p>
+            <div th:each="av : ${avancements}" style="margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between;">
+                    <strong th:text="${av.pourcentage + ' %'}">30 %</strong>
+                    <small style="color:var(--muted);" th:text="${#temporals.format(av.dateDeclaration, 'dd/MM/yyyy HH:mm')}"></small>
+                </div>
+                <div class="progress"><div class="progress-bar" th:style="'width:' + ${av.pourcentage} + '%'"></div></div>
+                <p style="margin: 0.25rem 0 0;" th:text="${av.description}"></p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Réunions (<span th:text="${#lists.size(reunions)}">0</span>)</h2>
+            <p class="empty-state" th:if="${#lists.isEmpty(reunions)}">Aucune réunion planifiée.</p>
+            <div th:each="r : ${reunions}" style="margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+                <strong th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm') + ' · ' + r.lieu}"></strong>
+                <p style="margin: 0.25rem 0;" th:text="${r.ordreDuJour}"></p>
+                <small style="color:var(--muted);" th:if="${r.compteRendu}" th:text="'CR : ' + ${r.compteRendu}"></small>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Observations &amp; Livrables</h2>
+            <h3>Observations (<span th:text="${#lists.size(observations)}">0</span>)</h3>
+            <p class="empty-state" th:if="${#lists.isEmpty(observations)}">Aucune observation.</p>
+            <div th:each="obs : ${observations}" style="margin-bottom: 0.65rem;">
+                <span class="badge" th:classappend="'badge-' + ${obs.type}" th:text="${obs.type}"></span>
+                <span th:text="${obs.contenu}" style="margin-left: 0.35rem;"></span>
+            </div>
+
+            <h3 style="margin-top: 1.25rem;">Livrables (<span th:text="${#lists.size(livrables)}">0</span>)</h3>
+            <p class="empty-state" th:if="${#lists.isEmpty(livrables)}">Aucun livrable déposé.</p>
+            <ul th:unless="${#lists.isEmpty(livrables)}" style="padding-left: 1.2rem; margin: 0;">
+                <li th:each="liv : ${livrables}" style="margin-bottom: 0.4rem;">
+                    <a th:href="${liv.lien}" target="_blank" rel="noopener" th:text="${liv.titre}">Livrable</a>
+                    <span th:if="${liv.description}" th:text="' — ' + ${liv.description}" style="color:var(--muted);"></span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

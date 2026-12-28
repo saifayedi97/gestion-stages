@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Espace Encadrant')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('encadrant')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Espace Enseignant Encadrant</h1>
+            <p class="subtitle">Consultez vos étudiants encadrés, gérez les étapes, réunions et observations.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="selector-bar" th:action="@{/encadrant}" method="get">
+        <label for="enseignantId">Enseignant actif :</label>
+        <select id="enseignantId" name="enseignantId" onchange="this.form.submit()">
+            <option th:each="ens : ${enseignants}"
+                    th:value="${ens.id}"
+                    th:text="${ens.nomComplet + ' (' + ens.departement + ')'}"
+                    th:selected="${enseignantSelectionne != null and enseignantSelectionne.id == ens.id}"></option>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Afficher</button>
+    </form>
+
+    <section class="card">
+        <h2 th:if="${enseignantSelectionne != null}" th:text="'Stages encadrés par ' + ${enseignantSelectionne.nomComplet}">Stages</h2>
+        <p class="empty-state" th:if="${#lists.isEmpty(stages)}">Aucun stage affecté à cet enseignant.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(stages)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Sujet</th>
+                    <th>Étudiant</th>
+                    <th>Entreprise</th>
+                    <th>Période</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${stages}">
+                    <td th:text="${s.sujet}">Sujet</td>
+                    <td th:text="${s.etudiant.nomComplet}">Étudiant</td>
+                    <td th:text="${s.entreprise.raisonSociale}">Entreprise</td>
+                    <td th:text="${s.dateDebut + ' → ' + s.dateFin}">Dates</td>
+                    <td><span class="badge" th:classappend="'badge-' + ${s.statut}" th:text="${s.statut}">STATUT</span></td>
+                    <td>
+                        <a class="btn btn-primary btn-sm"
+                           th:href="@{/encadrant/stages/{id}(id=${s.id}, enseignantId=${enseignantSelectionne.id})}">
+                            Suivre ce stage
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

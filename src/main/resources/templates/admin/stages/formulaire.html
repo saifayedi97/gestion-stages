@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${edition} ? 'Modifier un stage' : 'Nouveau stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('stages')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <h1 th:text="${edition} ? 'Modifier un stage' : 'Nouveau stage'">Stage</h1>
+        <a class="btn btn-secondary" th:href="@{/admin/stages}">← Retour à la liste</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <form th:action="${edition} ? @{/admin/stages/{id}(id=${stageId})} : @{/admin/stages}"
+              th:object="${stage}" method="post" novalidate>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="sujet">Sujet *</label>
+                    <input id="sujet" type="text" th:field="*{sujet}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('sujet')}" th:errors="*{sujet}"></span>
+                </div>
+
+                <div class="form-group" th:if="${!edition}">
+                    <label for="etudiantId">Étudiant *</label>
+                    <select id="etudiantId" name="etudiantId" required>
+                        <option value="">-- Sélectionner un étudiant --</option>
+                        <option th:each="e : ${etudiants}"
+                                th:value="${e.id}"
+                                th:text="${e.nomComplet + ' (' + e.matricule + ')'}"
+                                th:selected="${etudiantId != null and etudiantId == e.id}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="entrepriseId">Entreprise d'accueil *</label>
+                    <select id="entrepriseId" name="entrepriseId" required>
+                        <option value="">-- Sélectionner une entreprise --</option>
+                        <option th:each="ent : ${entreprises}"
+                                th:value="${ent.id}"
+                                th:text="${ent.raisonSociale + ' (' + ent.ville + ')'}"
+                                th:selected="${entrepriseId != null and entrepriseId == ent.id}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dateDebut">Date de début *</label>
+                    <input id="dateDebut" type="date" th:field="*{dateDebut}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('dateDebut')}" th:errors="*{dateDebut}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="dateFin">Date de fin *</label>
+                    <input id="dateFin" type="date" th:field="*{dateFin}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('dateFin')}" th:errors="*{dateFin}"></span>
+                </div>
+
+                <div class="form-group full">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="4" th:field="*{description}"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                </div>
+            </div>
+
+            <div class="actions" style="margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary" th:text="${edition} ? 'Enregistrer' : 'Créer le stage'">Enregistrer</button>
+                <a class="btn btn-secondary" th:href="@{/admin/stages}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

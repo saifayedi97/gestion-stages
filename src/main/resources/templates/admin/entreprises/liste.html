@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entreprises')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('entreprises')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Entreprises d'accueil</h1>
+            <p class="subtitle">Répertoire des entreprises partenaires.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/entreprises/nouveau}">+ Nouvelle entreprise</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <p class="empty-state" th:if="${#lists.isEmpty(entreprises)}">Aucune entreprise enregistrée.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(entreprises)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Raison sociale</th>
+                    <th>Secteur</th>
+                    <th>Ville</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ent : ${entreprises}">
+                    <td th:text="${ent.raisonSociale}">Raison sociale</td>
+                    <td th:text="${ent.secteur}">Secteur</td>
+                    <td th:text="${ent.ville}">Ville</td>
+                    <td th:text="${ent.email ?: '—'}">Email</td>
+                    <td th:text="${ent.telephone ?: '—'}">Téléphone</td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-secondary btn-sm" th:href="@{/admin/entreprises/{id}/modifier(id=${ent.id})}">Modifier</a>
+                            <form class="inline-form" th:action="@{/admin/entreprises/{id}/supprimer(id=${ent.id})}" method="post"
+                                  onsubmit="return confirm('Supprimer cette entreprise ?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
