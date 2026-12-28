@@ -7,7 +7,7 @@ Nous avons retenu une architecture \textbf{monolithique en couches}. L'applicati
 \centering\input{diagrammes/couches}
 \caption{Couches de l'application}\label{fig:couches}
 \end{figure}
-La figure~\ref{fig:couches} montre les deux voies d'accès, SSR et CSR, qui convergent vers les mêmes services. Une règle de gestion est donc écrite une seule fois. Les cadres en pointillés correspondent aux parties des étudiants 1 et 2.
+La figure~\ref{fig:couches} montre les deux voies d'accès, SSR et CSR, qui convergent vers les mêmes services. Une règle de gestion est donc écrite une seule fois.
 
 \begin{table}[H]
 \centering
@@ -33,4 +33,8 @@ L'application s'exécute dans deux conteneurs : l'un pour Spring Boot, l'autre p
 \item \textbf{MySQL.} Les données sont relationnelles, et c'est le SGBD utilisé pendant les ateliers.
 \item \textbf{H2 pour les tests.} Une base en mémoire rend les tests rapides et indépendants du poste. Elle ne reproduit pas tous les comportements de MySQL.
 \end{itemize}
-\acompleter{étudiant 2}{Justifier la technologie choisie pour l'interface CSR et indiquer où elle est hébergée (servie par Spring Boot ou par un conteneur séparé). Mettre à jour les figures~\ref{fig:couches} et~\ref{fig:deploiement} si nécessaire.}
+\begin{itemize}
+\item \textbf{Thymeleaf pour l'interface SSR.} Le moteur s'intègre à Spring MVC : les formulaires sont liés aux objets Java et les erreurs de validation s'affichent à côté des champs, sans JavaScript.
+\item \textbf{JavaScript sans framework pour l'interface CSR.} Le client tient en trois fichiers statiques (\texttt{index.html}, \texttt{app.css}, \texttt{app.js}) et dialogue avec l'API par \texttt{fetch}. Il n'exige ni Node.js ni étape de compilation. Un framework comme Angular ou React deviendrait utile si l'interface grandissait.
+\item \textbf{Client CSR servi par Spring Boot.} Ses fichiers sont dans \texttt{static/csr} et partent avec le même JAR. Le client et l'API ont donc la même origine : aucune configuration CORS ni conteneur supplémentaire n'est nécessaire.
+\end{itemize}

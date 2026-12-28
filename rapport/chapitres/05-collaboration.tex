@@ -5,8 +5,8 @@
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}Yp{3.8cm}@{}}
 \toprule
 \textbf{Étudiant} & \textbf{Responsabilité} & \textbf{Paquetages et dossiers}\\\midrule
-\etudiantUn & Pages Thymeleaf, contrôleurs MVC, formulaires, navigation & \texttt{controller}, \texttt{templates}\\\addlinespace
-\etudiantDeux & Contrôleurs REST, DTO, interface CSR & \texttt{controller}, \texttt{dto}, client CSR\\\addlinespace
+\etudiantUn & Pages Thymeleaf, contrôleurs MVC, formulaires, navigation & \texttt{controller.mvc}, \texttt{templates}\\\addlinespace
+\etudiantDeux & Contrôleurs REST, DTO, interface CSR & \texttt{controller.api}, \texttt{dto}, \texttt{static/csr}\\\addlinespace
 \etudiantTrois & Entités, repositories, services, tests de persistance, Docker & \texttt{model}, \texttt{repository}, \texttt{service}, \texttt{exception}, \texttt{config}\\
 \bottomrule
 \end{tabularx}
@@ -14,14 +14,40 @@
 \end{table}
 
 \section{Organisation GitHub}
-Le code est hébergé sur \url{\depot}. Le socle métier a été déposé en premier sur \texttt{main}, car les deux interfaces en dépendent. Les règles proposées pour la suite sont :
+Le code est hébergé sur \url{\depot}. Le socle métier a été déposé en premier sur \texttt{main}, car les deux interfaces en dépendent. Les règles de travail sont :
 \begin{itemize}
 \item \texttt{main} reste stable : elle compile et ses tests passent.
 \item Chaque partie est développée sur sa propre branche, par exemple \texttt{feature/ssr-thymeleaf} pour l'interface SSR.
 \item L'intégration dans \texttt{main} passe par une Pull Request relue par un autre membre.
 \end{itemize}
-\acompleter{toute l'équipe}{Ajouter les Pull Requests réellement ouvertes (captures d'écran), les relectures effectuées et le graphe des branches.}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3cm}Y@{}}
+\toprule
+\textbf{PR} & \textbf{Branche} & \textbf{Auteur du code} & \textbf{Contenu}\\\midrule
+\href{\depot/pull/2}{\#2} & \texttt{feature/ssr-thymeleaf} & \etudiantUn & Contrôleurs MVC, pages Thymeleaf, 7 tests\\\addlinespace
+\href{\depot/pull/3}{\#3} & \texttt{feature/api-rest-csr} & \etudiantDeux & DTO, contrôleurs REST, client CSR, 5 tests\\
+\bottomrule
+\end{tabularx}
+\caption{Pull Requests du 28 décembre 2026}
+\end{table}
+La PR \#1 contenait les mêmes commits que la PR \#3 et n'a donc pas été intégrée séparément.
+\begin{figure}[H]
+\centering\resizebox{\textwidth}{!}{\input{diagrammes/branches}}
+\caption{Branches et fusions}\label{fig:branches}
+\end{figure}
+La figure~\ref{fig:branches} résume l'historique. Les deux branches partent du même commit de \texttt{main} et sont intégrées par un commit de fusion, ce qui conserve l'auteur de chaque commit.
+
+\section{Corrections après intégration}
+La relecture du code réuni a conduit aux corrections suivantes, chacune vérifiée par un test ou dans un navigateur :
+\begin{itemize}
+\item \textbf{Types d'observation.} Le client CSR proposait \og Remarque \fg{} et \og Alerte \fg{}, absents de l'énumération Java : l'enregistrement échouait. Il propose maintenant les deux types du serveur.
+\item \textbf{Dates des formulaires.} Un champ HTML de type \texttt{date} attend le format \texttt{aaaa-mm-jj}. L'annotation \texttt{@DateTimeFormat} fixe désormais ce format sur les entités.
+\item \textbf{Appartenance au stage.} L'identifiant du stage dans l'URL n'était pas comparé à celui de l'étape ou de la réunion. Le service effectue maintenant ce contrôle.
+\item \textbf{Champs autorisés.} Les formulaires SSR n'acceptent plus que les champs qu'ils affichent.
+\end{itemize}
 
 \section{Résolution des conflits}
-Les fichiers \texttt{pom.xml} et \texttt{application.properties} risquent d'être modifiés par plusieurs étudiants. Récupérer \texttt{main} avant chaque Pull Request permet de résoudre ces conflits sur la branche plutôt que sur \texttt{main}.
-\acompleter{toute l'équipe}{Décrire les conflits réellement rencontrés et leur résolution.}
+Git n'a signalé aucun conflit pendant la fusion des deux branches : elles n'ont aucun fichier en commun. Ce résultat vient du découpage en paquetages \texttt{controller.mvc} et \texttt{controller.api}, et du dépôt du socle métier avant le reste. Seule la branche SSR a modifié \texttt{pom.xml}, pour ajouter Thymeleaf.
+
+L'absence de conflit Git ne garantit pas que les parties s'accordent. L'écart sur les types d'observation en est l'exemple : les fichiers fusionnaient sans erreur, mais le client et le serveur n'utilisaient pas les mêmes valeurs.

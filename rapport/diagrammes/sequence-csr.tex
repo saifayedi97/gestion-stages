@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\node[acteurseq] (p0) at (0,0) {Client CSR\\(app.js)};
+\draw[vie] (p0.south) -- (0,-10.94);
+\node[acteurseq] (p1) at (6.2,0) {SuiviRest\\Controller};
+\draw[vie] (p1.south) -- (6.2,-10.94);
+\node[acteurseq] (p2) at (12.2,0) {SuiviEtudiant\\Service};
+\draw[vie] (p2.south) -- (12.2,-10.94);
+\node[acteurseq] (p3) at (16.4,0) {StageService};
+\draw[vie] (p3.south) -- (16.4,-10.94);
+\node[acteurseq] (p4) at (20.4,0) {Avancement\\Repository};
+\draw[vie] (p4.south) -- (20.4,-10.94);
+\draw[msg] (0,-1.00) -- node[above=1.5pt,fill=white,inner sep=1pt]{POST /api/stages/1/avancements (JSON)} (6.2,-1.00);
+\draw[msg] (6.2,-1.56) -- ++(.55,0) |- node[pos=.25,right=2pt,fill=white,inner sep=1pt]{@Valid AvancementRequest} (6.2,-1.84);
+\draw[msg] (6.2,-2.44) -- node[above=1.5pt,fill=white,inner sep=1pt]{declarerAvancement(1, etudiantId, a)} (12.2,-2.44);
+\draw[msg] (12.2,-3.16) -- node[above=1.5pt,fill=white,inner sep=1pt]{trouver(1)} (16.4,-3.16);
+\draw[retour] (16.4,-3.88) -- node[above=1.5pt,fill=white,inner sep=1pt]{stage} (12.2,-3.88);
+\draw[msg] (12.2,-4.44) -- ++(.55,0) |- node[pos=.25,right=2pt,fill=white,inner sep=1pt]{vérifier l'étudiant et le statut EN\_COURS} (12.2,-4.72);
+\draw[msg] (12.2,-5.32) -- node[above=1.5pt,fill=white,inner sep=1pt]{save(avancement)} (20.4,-5.32);
+\draw[retour] (20.4,-6.04) -- node[above=1.5pt,fill=white,inner sep=1pt]{avancement} (12.2,-6.04);
+\draw[retour] (12.2,-6.76) -- node[above=1.5pt,fill=white,inner sep=1pt]{avancement} (6.2,-6.76);
+\draw[msg] (6.2,-7.32) -- ++(.55,0) |- node[pos=.25,right=2pt,fill=white,inner sep=1pt]{AvancementDto.depuis()} (6.2,-7.60);
+\draw[retour] (6.2,-8.20) -- node[above=1.5pt,fill=white,inner sep=1pt]{201 Created (JSON)} (0,-8.20);
+\draw[msg] (0,-8.92) -- node[above=1.5pt,fill=white,inner sep=1pt]{GET /api/stages/1/avancements} (6.2,-8.92);
+\draw[retour] (6.2,-9.64) -- node[above=1.5pt,fill=white,inner sep=1pt]{200, liste à jour} (0,-9.64);
+\draw[msg] (0,-10.20) -- ++(.55,0) |- node[pos=.25,right=2pt,fill=white,inner sep=1pt]{mettre à jour la page (DOM)} (0,-10.48);
+\end{tikzpicture}

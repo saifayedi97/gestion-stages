@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\node[classe] (crud) at (-7.2,0) {<<@RestController>> EtudiantRestController,\\EnseignantRestController, EntrepriseRestController\nodepart{two}+ lister(), trouver()\\+ creer(), modifier()\\+ supprimer()};
+\node[classe] (sta) at (0.2,0) {<<@RestController>> StageRestController\nodepart{two}+ lister(), trouver(), statistiques()\\+ creer(), modifier(), supprimer()\\+ affecterEncadrant()\\+ demarrer(), terminer(), annuler()};
+\node[classe] (sui) at (7.6,0) {<<@RestController>> SuiviRestController\nodepart{two}+ listerEtapes(), ajouterEtape(), validerEtape()\\+ listerReunions(), planifierReunion()\\+ modifierReunion(), supprimerReunion()\\+ listerObservations(), ajouterObservation()\\+ listerAvancements(), declarerAvancement()\\+ listerLivrables(), deposerLivrable()};
+\node[classe] (req) at (-5.4,-4.5) {<<record>> ...Request\nodepart{two}contraintes de validation\\+ versEntite() : entité};
+\node[classe] (dto) at (0.2,-4.5) {<<record>> ...Dto\nodepart{two}données exposées en JSON\\+ depuis(entité) : Dto};
+\node[classe] (err) at (7.6,-4.5) {<<record>> ApiErrorDto\nodepart{two}timestamp, status, error, message\\erreursChamps : Map<String, String>};
+\node[classe] (exc) at (7.6,-7) {<<@RestControllerAdvice>> ApiExceptionHandler\nodepart{two}+ gererValidation(), gererRequeteInvalide() : 400\\+ gererIntrouvable() : 404\\+ gererRegleMetier(), gererConflitBase() : 409};
+\coordinate (bus) at (0,-2.6);
+\draw[draw=principal,dashed] (crud.south) -- (crud.south |- bus);
+\draw[draw=principal,dashed] (sta.south) -- (sta.south |- bus);
+\draw[draw=principal,dashed] (sui.south) -- (sui.south |- bus);
+\draw[draw=principal,dashed] (crud.south |- bus) -- (sui.south |- bus);
+\draw[dep] (req.north |- bus) -- (req.north);
+\draw[dep] (dto.north |- bus) -- (dto.north);
+\draw[dep] (exc) -- (err);
+\end{tikzpicture}

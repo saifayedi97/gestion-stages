@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\node[acteurseq] (p0) at (0,0) {Navigateur};
+\draw[vie] (p0.south) -- (0,-10.94);
+\node[acteurseq] (p1) at (6.2,0) {StageMvc\\Controller};
+\draw[vie] (p1.south) -- (6.2,-10.94);
+\node[acteurseq] (p2) at (11.6,0) {StageService};
+\draw[vie] (p2.south) -- (11.6,-10.94);
+\node[acteurseq] (p3) at (16,0) {Enseignant\\Service};
+\draw[vie] (p3.south) -- (16,-10.94);
+\node[acteurseq] (p4) at (20,0) {Stage\\Repository};
+\draw[vie] (p4.south) -- (20,-10.94);
+\draw[msg] (0,-1.00) -- node[above=1.5pt,fill=white,inner sep=1pt]{POST /admin/stages/2/encadrant} (6.2,-1.00);
+\draw[msg] (6.2,-1.72) -- node[above=1.5pt,fill=white,inner sep=1pt]{affecterEncadrant(2, enseignantId)} (11.6,-1.72);
+\draw[msg] (11.6,-2.44) -- node[above=1.5pt,fill=white,inner sep=1pt]{findById(2)} (20,-2.44);
+\draw[retour] (20,-3.16) -- node[above=1.5pt,fill=white,inner sep=1pt]{stage} (11.6,-3.16);
+\draw[msg] (11.6,-3.72) -- ++(.55,0) |- node[pos=.25,right=2pt,fill=white,inner sep=1pt]{vérifier que le stage est ouvert} (11.6,-4.00);
+\draw[msg] (11.6,-4.60) -- node[above=1.5pt,fill=white,inner sep=1pt]{trouver(enseignantId)} (16,-4.60);
+\draw[retour] (16,-5.32) -- node[above=1.5pt,fill=white,inner sep=1pt]{enseignant} (11.6,-5.32);
+\draw[msg] (11.6,-5.88) -- ++(.55,0) |- node[pos=.25,right=2pt,fill=white,inner sep=1pt]{setEncadrant(), puis validation de la transaction} (11.6,-6.16);
+\draw[retour] (11.6,-6.76) -- node[above=1.5pt,fill=white,inner sep=1pt]{stage} (6.2,-6.76);
+\draw[retour] (6.2,-7.48) -- node[above=1.5pt,fill=white,inner sep=1pt]{302 vers /admin/stages/2 + message flash} (0,-7.48);
+\draw[msg] (0,-8.20) -- node[above=1.5pt,fill=white,inner sep=1pt]{GET /admin/stages/2} (6.2,-8.20);
+\draw[msg] (6.2,-8.92) -- node[above=1.5pt,fill=white,inner sep=1pt]{trouver(2)} (11.6,-8.92);
+\draw[retour] (11.6,-9.64) -- node[above=1.5pt,fill=white,inner sep=1pt]{stage} (6.2,-9.64);
+\draw[retour] (6.2,-10.36) -- node[above=1.5pt,fill=white,inner sep=1pt]{200, page admin/stages/detail (Thymeleaf)} (0,-10.36);
+\end{tikzpicture}

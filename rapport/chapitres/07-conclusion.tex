@@ -1,3 +1,13 @@
 \chapter*{Conclusion}
 \addcontentsline{toc}{chapter}{Conclusion}
-\acompleter{toute l'équipe}{Bilan du projet, difficultés rencontrées et perspectives. Piste déjà identifiée : ajouter Spring Security pour authentifier les trois types d'utilisateurs.}
+Ce mini-projet nous a permis de construire une application Spring Boot complète, du modèle de données au déploiement. Les étudiants, les enseignants, les entreprises et les stages sont gérés depuis deux interfaces, l'une rendue par le serveur, l'autre par le navigateur. Toutes deux s'appuient sur les mêmes services : chaque règle de gestion n'est écrite qu'une fois.
+
+La principale difficulté a été l'accord entre les parties. Des composants corrects séparément peuvent se contredire une fois réunis, comme les types d'observation du client et du serveur. Les tests des contrôleurs et le parcours dans un navigateur ont servi à trouver ces écarts et à vérifier leur correction.
+
+Plusieurs évolutions sont possibles :
+\begin{itemize}
+\item ajouter Spring Security, pour authentifier les trois types d'utilisateurs et protéger les formulaires contre les requêtes intersites (CSRF) ;
+\item permettre le dépôt de fichiers, et pas seulement de liens ;
+\item paginer les listes lorsque le nombre de stages augmente ;
+\item prévenir l'étudiant et l'encadrant par email avant une réunion ou une échéance.
+\end{itemize}

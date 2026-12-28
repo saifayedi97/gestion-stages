@@ -1,9 +1,10 @@
 \chapter{Tests et déploiement}
 \section{Stratégie de tests}
-Les tests couvrent deux niveaux, tous deux sur une base H2 en mémoire recréée à chaque exécution.
+Les tests couvrent trois niveaux, tous sur une base H2 en mémoire recréée à chaque exécution.
 \begin{itemize}
 \item \textbf{Tests de persistance} (\texttt{@DataJpaTest}) : ils ne chargent que la couche JPA et vérifient le mapping, les contraintes et les requêtes.
 \item \textbf{Tests d'intégration des services} (\texttt{@SpringBootTest}) : ils vérifient les règles de gestion avec de vrais repositories, plutôt qu'avec des simulations.
+\item \textbf{Tests des contrôleurs} (\texttt{MockMvc}) : ils envoient des requêtes HTTP simulées à l'application complète et vérifient les codes, les vues, les redirections et le JSON.
 \end{itemize}
 
 \section{Résultats}
@@ -14,15 +15,17 @@ Les tests couvrent deux niveaux, tous deux sur une base H2 en mémoire recréée
 \textbf{Classe de test} & \textbf{Vérifie} & \textbf{Tests} & \textbf{Réussis}\\\midrule
 \texttt{StageRepositoryTest} & Chargement des relations, filtres, regroupement par statut, suppression en cascade, unicité, validation d'URL & 6 & 6\\\addlinespace
 \texttt{SuiviStageIntegrationTest} & Parcours complet d'un stage et refus des opérations interdites & 12 & 12\\\addlinespace
-\texttt{DonneesDemoTest} & Démarrage avec les données de démo et lecture hors transaction & 2 & 2\\\midrule
-\textbf{Total} & & \textbf{20} & \textbf{20}\\
+\texttt{DonneesDemoTest} & Démarrage avec les données de démo et lecture hors transaction & 2 & 2\\\addlinespace
+\texttt{MvcControllerTest} & Pages, formulaires invalides, dates, champs autorisés, erreurs 404 & 11 & 11\\\addlinespace
+\texttt{RestApiControllerTest} & CRUD, cycle de vie, suivi complet, erreurs 400, 404 et 409, accès au client CSR & 7 & 7\\\midrule
+\textbf{Total} & & \textbf{38} & \textbf{38}\\
 \bottomrule
 \end{tabularx}
-\caption{Résultats des tests de la partie métier et persistance}
+\caption{Résultats des tests}
 \end{table}
 H2 n'étant pas la base de production, l'application a aussi été lancée sur un serveur MySQL 8.0. Hibernate y a créé les neuf tables avec leurs clés étrangères, et un second démarrage n'a pas dupliqué les données de démo.
 
-\acompleter{étudiants 1 et 2}{Tests des contrôleurs MVC et REST, par exemple avec \texttt{@WebMvcTest} et \texttt{MockMvc}.}
+Les deux interfaces ont aussi été parcourues dans un navigateur, sur l'application lancée avec Docker et MySQL : affectation d'un encadrant côté SSR, ajout d'une observation et d'un avancement côté CSR. Les captures du chapitre précédent viennent de cette vérification.
 
 \section{Configuration Docker}
 Le \texttt{Dockerfile} comporte deux étapes. La première compile le projet avec Maven. La seconde ne contient que l'environnement d'exécution Java et le fichier JAR ; l'application y tourne avec un utilisateur sans privilèges.
@@ -40,15 +43,15 @@ Le mot de passe se trouve dans un fichier \texttt{.env}, exclu du dépôt Git.
 \item \texttt{tests} : compilation et exécution de tous les tests avec Maven ;
 \item \texttt{docker} : construction de l'image, démarrage des deux conteneurs, appel de \texttt{/actuator/health} et lecture des données dans MySQL.
 \end{itemize}
-Un membre de l'équipe voit donc avant la fusion si sa branche casse le projet. Extrait de l'exécution du 25 décembre 2026 (colonnes réduites) :
+Un membre de l'équipe voit donc avant la fusion si sa branche casse le projet. Pour une Pull Request ouverte depuis un \emph{fork}, GitHub peut demander au propriétaire du dépôt d'autoriser cette exécution. Extrait de l'exécution du 28 décembre 2026 (colonnes réduites) :
 \begin{lstlisting}
-Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 
 {"status":"UP"}
 NAME                   IMAGE                STATUS
 gestion-stages-app-1   gestion-stages-app   Up 9 seconds
-gestion-stages-db-1    mysql:8.4            Up 20 seconds (healthy)
+gestion-stages-db-1    mysql:8.4            Up 25 seconds (healthy)
 
 id  sujet                                    statut
 1   Application de suivi des interventions   EN_COURS
@@ -69,4 +72,9 @@ Sans Docker, un poste équipé de Java 17 suffit :
 \begin{lstlisting}
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2,demo
 \end{lstlisting}
-\acompleter{étudiants 1 et 2}{Ajouter les adresses de l'interface SSR et de l'interface CSR, avec une capture de l'application lancée sous Docker.}
+Une fois l'application démarrée :
+\begin{itemize}
+\item interface SSR : \url{http://localhost:8080/} ;
+\item interface CSR : \url{http://localhost:8080/csr} ;
+\item API REST : \url{http://localhost:8080/api/stages}.
+\end{itemize}

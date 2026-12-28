@@ -1,5 +1,4 @@
 % Rapport du mini-projet Spring. Compilation : pdfLaTeX (réglage par défaut d'Overleaf).
-% Les encadrés « À compléter » indiquent les parties des étudiants 1 et 2.
 \documentclass[11pt,a4paper]{report}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -8,21 +7,20 @@
 \usepackage[margin=2.5cm,headheight=15pt]{geometry}
 \usepackage{graphicx,xcolor,float,caption}
 \usepackage{array,tabularx,booktabs,enumitem}
-\usepackage{fancyhdr,titlesec,listings,tcolorbox}
+\usepackage{fancyhdr,titlesec,listings,longtable}
 \usepackage{tikz}
 \usetikzlibrary{babel,arrows.meta,positioning,shapes.multipart,fit,calc,backgrounds}
 \usepackage[hidelinks]{hyperref}
 
 % ---------- Informations à personnaliser ----------
-\newcommand{\etudiantUn}{Étudiant 1 (nom à compléter)}
-\newcommand{\etudiantDeux}{Étudiant 2 (nom à compléter)}
+\newcommand{\etudiantUn}{Mokhtar Kotti}
+\newcommand{\etudiantDeux}{Taher Fetoui}
 \newcommand{\etudiantTrois}{Saif Eddine Ayedi}
 \newcommand{\depot}{https://github.com/saifayedi97/gestion-stages}
 
 % ---------- Style ----------
 \definecolor{principal}{HTML}{1F3A5F}
 \definecolor{clair}{HTML}{EAF0F7}
-\definecolor{alerte}{HTML}{B45309}
 \linespread{1.08}
 \setlength{\parskip}{0.5em}
 \setlist{itemsep=2pt,topsep=2pt}
@@ -39,19 +37,19 @@
   backgroundcolor=\color{clair},showstringspaces=false,columns=fullflexible,keepspaces=true,extendedchars=true,
   literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1 {É}{{\'E}}1 {ç}{{\c c}}1 {ô}{{\^o}}1 {î}{{\^i}}1}
 
-% \acompleter{responsable}{contenu attendu}
-\newcommand{\acompleter}[2]{\begin{tcolorbox}[colback=alerte!6,colframe=alerte,title={À compléter : #1},fonttitle=\bfseries]#2\end{tcolorbox}}
-
 % ---------- Styles UML ----------
 \tikzset{
   classe/.style={rectangle split,rectangle split parts=2,draw=principal,fill=white,align=left,
     font=\scriptsize\ttfamily,inner sep=3pt,rectangle split part fill={clair,white}},
   boite/.style={draw=principal,fill=clair,rounded corners=2pt,align=center,font=\small,inner sep=6pt},
-  afaire/.style={boite,dashed,fill=white},
   fleche/.style={-{Stealth[length=2.2mm]},draw=principal},
   dep/.style={fleche,dashed},
   herite/.style={-{Triangle[open,length=2.6mm,width=2.6mm]},draw=principal},
   compose/.style={{Diamond[length=2.8mm,width=1.8mm]}-,draw=principal},
+  acteurseq/.style={draw=principal,fill=clair,font=\scriptsize\ttfamily,align=center,inner sep=4pt,minimum height=8mm},
+  vie/.style={draw=principal!60,dashed},
+  msg/.style={fleche,font=\footnotesize},
+  retour/.style={fleche,dashed,font=\footnotesize},
   card/.style={font=\scriptsize,inner sep=1.5pt}
 }
 

@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+\node[classe] (crud) at (-7.4,0) {EtudiantMvcController,\\EnseignantMvcController,\\EntrepriseMvcController\nodepart{two}+ lister()\\+ creer(), modifier()\\+ supprimer()};
+\node[classe] (sta) at (-2.3,0) {StageMvcController\nodepart{two}+ lister(), detail()\\+ creer(), modifier()\\+ affecterEncadrant()\\+ demarrer(), terminer()\\+ annuler(), supprimer()};
+\node[classe] (enc) at (3,0) {EncadrantMvcController\nodepart{two}+ index(), detailStage()\\+ ajouterEtape()\\+ validerEtape()\\+ planifierReunion()\\+ modifierReunion()\\+ supprimerReunion()\\+ ajouterObservation()};
+\node[classe] (esp) at (8.4,0) {EtudiantEspaceMvcController\nodepart{two}+ index(), detailStage()\\+ declarerAvancement()\\+ deposerLivrable()};
+\node[classe] (gst) at (-7.4,-4.6) {EtudiantService, EnseignantService,\\EntrepriseService\nodepart{two}lister(), creer(), modifier()...};
+\node[classe] (sst) at (-1.6,-4.6) {StageService\nodepart{two}trouver(), creer(), demarrer()...};
+\node[classe] (sen) at (3.6,-4.6) {SuiviEncadrantService\nodepart{two}ajouterEtape()...};
+\node[classe] (set) at (8.6,-4.6) {SuiviEtudiantService\nodepart{two}declarerAvancement()...};
+\node[classe] (acc) at (-5,-7.3) {AccueilController\nodepart{two}+ accueil()};
+\node[classe] (exc) at (4.6,-7.3) {<<@ControllerAdvice>> MvcExceptionHandler\nodepart{two}+ gererIntrouvable() : 404\\+ gererRegleMetier(), gererConflitBase() : 409};
+\draw[dep] (crud) -- (gst);
+\draw[dep] ([xshift=4mm]sta.south) -- ([xshift=4mm]sta.south |- sst.north);
+\draw[dep] ([xshift=6mm]enc.south) -- ([xshift=6mm]enc.south |- sen.north);
+\draw[dep] ([xshift=2mm]esp.south) -- ([xshift=2mm]esp.south |- set.north);
+\draw[dep] ([xshift=-14mm]enc.south) -- ++(0,-.55) -| ([xshift=16mm]sst.north);
+\draw[dep] (acc.north west) -- ++(0,.35) -| ([xshift=6mm]gst.south);
+\draw[dep] (acc.east) -| (sst.south);
+\end{tikzpicture}

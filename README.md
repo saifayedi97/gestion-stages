@@ -6,11 +6,15 @@ Mini-projet Spring Boot, IIT 2026-2027. L'application gère les étudiants en st
 
 | Partie | Responsable | État |
 |---|---|---|
-| SSR : contrôleurs MVC et pages Thymeleaf | Étudiant 1 | À faire |
-| CSR : contrôleurs REST, DTO et client web | Étudiant 2 | À faire |
-| Métier, persistance, tests et Docker | Saif Eddine Ayedi (étudiant 3) | Fait |
+| SSR : contrôleurs MVC et pages Thymeleaf | Mokhtar Kotti | Fait |
+| CSR : contrôleurs REST, DTO et client web | Taher Fetoui | Fait |
+| Métier, persistance, tests et Docker | Saif Eddine Ayedi | Fait |
 
-Tant que les deux premières parties manquent, l'application démarre mais n'affiche aucune page.
+Une fois l'application lancée :
+
+- interface SSR : <http://localhost:8080/>
+- interface CSR : <http://localhost:8080/csr>
+- API REST : <http://localhost:8080/api/stages>
 
 ## Lancer l'application
 
@@ -54,16 +58,21 @@ src/main/java/tn/iit/stages
 ├── service      règles de gestion et transactions
 ├── exception    erreurs métier
 ├── config       données de démo
-├── controller   à créer (étudiants 1 et 2)
-└── dto          à créer (étudiant 2)
+├── controller
+│   ├── mvc      pages Thymeleaf (SSR)
+│   └── api      API REST et gestion des erreurs JSON
+└── dto          objets échangés en JSON
+src/main/resources
+├── templates    pages Thymeleaf
+└── static/csr   client web CSR
 rapport/         rapport LaTeX, à importer dans Overleaf
 ```
 
-## Pour les étudiants 1 et 2
+## Règles de développement
 
 - Appeler les **services**, jamais les repositories.
-- Ajouter dans `pom.xml` les dépendances de sa partie, par exemple `spring-boot-starter-thymeleaf`.
-- Valider la saisie avec `@Valid` : les contraintes sont déjà sur les entités.
+- Valider la saisie avec `@Valid` : les contraintes sont sur les entités et les DTO.
+- Déclarer les champs autorisés de chaque formulaire SSR avec `@InitBinder`.
 - Traduire `RessourceIntrouvableException` en 404 et `RegleMetierException` en 409, ou en message dans le formulaire.
 - Ne pas renvoyer les entités en JSON : passer par des DTO.
 - Lire les étapes, réunions, observations, avancements et livrables avec les méthodes `lister...` des services de suivi, pas avec `stage.getEtapes()`.
@@ -78,8 +87,8 @@ rapport/         rapport LaTeX, à importer dans Overleaf
 ### Méthode de travail
 
 ```bash
-git switch -c feature/ssr-thymeleaf     # ou feature/api-rest-csr
-git push -u origin feature/ssr-thymeleaf
+git switch -c feature/ma-fonctionnalite
+git push -u origin feature/ma-fonctionnalite
 ```
 
 Ouvrir ensuite une Pull Request vers `main` et la faire relire par un autre membre.

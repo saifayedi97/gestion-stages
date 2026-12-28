@@ -1,19 +1,21 @@
 \begin{tikzpicture}[
   pkg/.style={draw=principal,fill=clair,minimum width=3.1cm,minimum height=1.05cm,align=center,font=\small\ttfamily,
-    append after command={\pgfextra{\draw[draw=principal,fill=clair] (\tikzlastnode.north west) rectangle ++(1.1,0.22);}}},
-  pkgv/.style={pkg,dashed,fill=white}]
-\node[pkgv] (ctl) at (0,0) {controller};
-\node[pkgv] (dto) at (5.2,0) {dto};
-\node[pkg] (svc) at (0,-2.3) {service};
-\node[pkg] (exc) at (5.2,-2.3) {exception};
+    append after command={\pgfextra{\draw[draw=principal,fill=clair] (\tikzlastnode.north west) rectangle ++(1.1,0.22);}}}]
+\node[pkg] (mvc) at (-5.2,0) {controller.mvc};
+\node[pkg] (api) at (0,0) {controller.api};
+\node[pkg] (dto) at (5.2,0) {dto};
 \node[pkg] (cfg) at (-5.2,-2.3) {config};
-\node[pkg] (rep) at (0,-4.6) {repository};
-\node[pkg] (mod) at (5.2,-4.6) {model};
-\draw[dep] (ctl) -- (svc);
-\draw[dep] (ctl) -- (dto);
+\node[pkg] (svc) at (0,-2.3) {service};
+\node[pkg] (rep) at (-2.6,-4.6) {repository};
+\node[pkg] (exc) at (5.2,-2.3) {exception};
+\node[pkg] (mod) at (2.6,-4.6) {model};
+\draw[dep] (mvc.south) -- (svc.north west);
+\draw[dep] (api) -- (svc);
+\draw[dep] (api) -- (dto);
 \draw[dep] (cfg) -- (svc);
-\draw[dep] (svc) -- (rep);
 \draw[dep] (svc) -- (exc);
+\draw[dep] (svc) -- (rep);
 \draw[dep] (svc) -- (mod);
 \draw[dep] (rep) -- (mod);
+\draw[dep] (dto.east) -- ++(.5,0) |- (mod.east);
 \end{tikzpicture}

@@ -6,19 +6,20 @@
 \toprule
 \textbf{Technologie} & \textbf{Rôle}\\\midrule
 Java 17, Spring Boot 3.5.4 & Socle de l'application\\
+Spring MVC, Thymeleaf & Contrôleurs et pages de l'interface SSR\\
+JavaScript, HTML, CSS & Client de l'interface CSR, sans framework\\
 Spring Data JPA, Hibernate & Persistance et correspondance objet-relationnel\\
-Jakarta Validation & Contraintes déclarées sur les entités\\
+Jakarta Validation & Contraintes déclarées sur les entités et les DTO\\
 Spring Boot Actuator & Point de contrôle \texttt{/actuator/health}\\
 MySQL 8.4 & Base de données de l'application\\
 H2 & Base en mémoire pour les tests et le lancement rapide\\
-JUnit 5, AssertJ & Tests automatisés\\
+JUnit 5, AssertJ, MockMvc & Tests automatisés\\
 Maven, Docker, Docker Compose & Construction et déploiement\\
 GitHub Actions & Vérification automatique à chaque push\\
 \bottomrule
 \end{tabularx}
 \caption{Technologies}
 \end{table}
-\acompleter{étudiants 1 et 2}{Ajouter Thymeleaf (étudiant 1) et la technologie CSR retenue (étudiant 2).}
 
 \section{Persistance}
 \subsection{Tables et relations}
@@ -51,28 +52,151 @@ Les services sont annotés \texttt{@Transactional(readOnly = true)} et leurs mé
 \section{Validation}
 La validation se fait à trois niveaux :
 \begin{enumerate}
-\item \textbf{Format} : annotations sur les entités (\texttt{@NotBlank}, \texttt{@Email}, \texttt{@URL}, \texttt{@Min}, \texttt{@Max}).
+\item \textbf{Format} : annotations sur les entités et les DTO (\texttt{@NotBlank}, \texttt{@Email}, \texttt{@URL}, \texttt{@Min}, \texttt{@Max}).
 \item \textbf{Règles de gestion} : contrôles dans les services, par exemple l'interdiction de deux stages actifs.
 \item \textbf{Base de données} : contraintes d'unicité et clés étrangères, qui restent le dernier rempart en cas d'accès simultanés.
 \end{enumerate}
 
 \section{Gestion des erreurs}
-Les services lèvent deux exceptions, sans aucune dépendance au protocole HTTP. La couche présentation les traduit.
+Les services lèvent deux exceptions métier, sans aucune dépendance au protocole HTTP. La couche présentation les traduit, ainsi que les refus de la base.
 \begin{table}[H]
 \centering
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}Yp{2.6cm}@{}}
 \toprule
 \textbf{Exception} & \textbf{Cause} & \textbf{Code HTTP}\\\midrule
-\texttt{RessourceIntrouvableException} & Identifiant inconnu & 404 (proposé)\\
-\texttt{RegleMetierException} & Règle de gestion enfreinte & 409 (proposé)\\
+\texttt{RessourceIntrouvableException} & Identifiant inconnu & 404\\
+\texttt{RegleMetierException} & Règle de gestion enfreinte & 409\\
+\texttt{DataIntegrityViolationException} & Contrainte de la base enfreinte & 409\\
 \bottomrule
 \end{tabularx}
-\caption{Exceptions métier}
+\caption{Exceptions et codes HTTP}
 \end{table}
-\acompleter{étudiants 1 et 2}{Décrire le \texttt{@RestControllerAdvice} qui renvoie les erreurs en JSON (étudiant 2) et l'affichage des erreurs dans les formulaires Thymeleaf (étudiant 1).}
+\subsection{Erreurs de l'API REST}
+\texttt{ApiExceptionHandler} est un \texttt{@RestControllerAdvice} limité au paquetage \texttt{controller.api}. Toutes les erreurs ont le même format ; \texttt{erreursChamps} permet au client de placer chaque message sous le champ concerné. Exemple de réponse 400 :
+\begin{lstlisting}
+{
+  "timestamp": "2026-12-28T11:20:05",
+  "status": 400,
+  "error": "Validation échouée",
+  "message": "Les données fournies sont invalides",
+  "erreursChamps": { "email": "L'email n'est pas valide" }
+}
+\end{lstlisting}
+Une requête illisible (JSON mal formé, valeur d'énumération inconnue) reçoit aussi une réponse 400, avec un message général qui ne révèle pas les noms des classes Java.
+
+\subsection{Erreurs de l'interface SSR}
+Quand la saisie est invalide, le contrôleur réaffiche le formulaire avec les valeurs déjà entrées. \texttt{BindingResult} contient les erreurs et Thymeleaf les affiche avec \texttt{th:errors}. Quand une règle de gestion est enfreinte, le message apparaît en haut de la page. Un identifiant inconnu mène à une page 404, et une page générique couvre les autres erreurs.
 
 \section{Interface SSR}
-\acompleter{étudiant 1}{Pages Thymeleaf, formulaires, navigation et captures d'écran.}
+L'interface SSR est accessible à l'adresse \texttt{/}. Elle propose trois espaces, un par acteur.
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.7cm}Y@{}}
+\toprule
+\textbf{Adresse} & \textbf{Contenu}\\\midrule
+\texttt{/} & Accueil, statistiques et stages récents\\
+\texttt{/admin/stages} & Liste, création, affectation et cycle de vie des stages\\
+\texttt{/admin/etudiants}, \texttt{/admin/enseignants}, \texttt{/admin/entreprises} & Liste, création, modification et suppression\\
+\texttt{/encadrant} & Stages encadrés, étapes, réunions et observations\\
+\texttt{/etudiant} & Stage de l'étudiant, avancements et livrables\\
+\bottomrule
+\end{tabularx}
+\caption{Pages de l'interface SSR}
+\end{table}
+L'en-tête, le menu, les messages et le pied de page sont des fragments définis une seule fois dans \texttt{fragments/layout.html}. Sans authentification, l'espace encadrant et l'espace étudiant commencent par le choix de la personne.
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.86\textwidth]{captures/ssr-accueil.jpg}}
+\caption{Accueil de l'interface SSR}\label{fig:cap-accueil}
+\end{figure}
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.86\textwidth]{captures/ssr-affectation.jpg}}
+\caption{Détail d'un stage après l'affectation d'un encadrant}\label{fig:cap-affectation}
+\end{figure}
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.8\textwidth]{captures/ssr-encadrant.jpg}}
+\caption{Espace encadrant : étapes, observations et réunions}\label{fig:cap-encadrant}
+\end{figure}
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.8\textwidth]{captures/ssr-etudiant.jpg}}
+\caption{Espace étudiant : avancements, livrables et retours de l'encadrant}\label{fig:cap-etudiant}
+\end{figure}
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.86\textwidth]{captures/ssr-erreurs.jpg}}
+\caption{Erreurs de validation affichées dans un formulaire}\label{fig:cap-erreurs}
+\end{figure}
+
+\textbf{Champs autorisés.} Les formulaires sont liés directement aux entités. Sans précaution, une requête fabriquée à la main pourrait envoyer un champ absent du formulaire, par exemple \texttt{statut=VALIDEE} pour une nouvelle étape. Chaque contrôleur déclare donc la liste des champs acceptés :
+\begin{lstlisting}[language=Java]
+@InitBinder("nouvelleEtape")
+void limiterChampsNouvelleEtape(WebDataBinder binder) {
+    binder.setAllowedFields("titre", "ordre", "dateLimite");
+}
+\end{lstlisting}
 
 \section{Endpoints REST et interface CSR}
-\acompleter{étudiant 2}{Tableau des endpoints (méthode, URL, corps, réponse, codes HTTP), DTO, interface CSR et captures d'écran.}
+\subsection{Endpoints}
+Le tableau~\ref{tab:endpoints} liste les routes. Celles de \texttt{/api/enseignants} et \texttt{/api/entreprises} sont identiques à celles de \texttt{/api/etudiants}. Les points de suspension remplacent \texttt{/api/stages/\{stageId\}}.
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\caption{Endpoints de l'API REST}\label{tab:endpoints}\\
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Action} & \textbf{Codes HTTP}\\\midrule
+\endfirsthead
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Action} & \textbf{Codes HTTP}\\\midrule
+\endhead
+\bottomrule
+\endfoot
+GET & \texttt{/api/etudiants} & Lister & 200\\
+GET & \texttt{/api/etudiants/\{id\}} & Consulter & 200, 404\\
+POST & \texttt{/api/etudiants} & Créer & 201, 400, 409\\
+PUT & \texttt{/api/etudiants/\{id\}} & Modifier & 200, 400, 404, 409\\
+DELETE & \texttt{/api/etudiants/\{id\}} & Supprimer & 204, 404, 409\\
+\midrule
+GET & \texttt{/api/stages} & Lister ; filtre \texttt{encadrantId} ou \texttt{etudiantId} & 200\\
+GET & \texttt{/api/stages/statistiques} & Chiffres clés & 200\\
+GET & \texttt{/api/stages/\{id\}} & Consulter & 200, 404\\
+POST & \texttt{/api/stages} & Créer & 201, 400, 404, 409\\
+PUT & \texttt{/api/stages/\{id\}} & Modifier & 200, 400, 404, 409\\
+PUT & \texttt{/api/stages/\{id\}/encadrant} & Affecter un encadrant & 200, 400, 404, 409\\
+POST & \texttt{/api/stages/\{id\}/demarrer} & Démarrer & 200, 404, 409\\
+POST & \texttt{/api/stages/\{id\}/terminer} & Terminer & 200, 404, 409\\
+POST & \texttt{/api/stages/\{id\}/annuler} & Annuler & 200, 404, 409\\
+DELETE & \texttt{/api/stages/\{id\}} & Supprimer & 204, 404\\
+\midrule
+GET & \texttt{.../etapes} & Lister les étapes & 200, 404\\
+POST & \texttt{.../etapes} & Ajouter une étape & 201, 400, 404, 409\\
+POST & \texttt{.../etapes/\{etapeId\}/valider} & Valider une étape & 200, 400, 404, 409\\
+GET & \texttt{.../reunions} & Lister les réunions & 200, 404\\
+POST & \texttt{.../reunions} & Planifier une réunion & 201, 400, 404, 409\\
+PUT & \texttt{.../reunions/\{reunionId\}} & Modifier une réunion & 200, 400, 404, 409\\
+DELETE & \texttt{.../reunions/\{reunionId\}} & Supprimer une réunion & 204, 400, 404, 409\\
+GET, POST & \texttt{.../observations} & Lister, ajouter & 200 ou 201, 400, 404, 409\\
+GET, POST & \texttt{.../avancements} & Lister, déclarer & 200 ou 201, 400, 404, 409\\
+GET, POST & \texttt{.../livrables} & Lister, déposer & 200 ou 201, 400, 404, 409\\
+\end{longtable}
+\endgroup
+Une étape ou une réunion n'est trouvée que si elle appartient au stage indiqué dans l'URL ; sinon la réponse est 404. Exemple d'échange, pour \texttt{POST /api/stages/1/avancements} :
+\begin{lstlisting}
+Requête : { "etudiantId": 1, "pourcentage": 55,
+            "description": "Conception terminée" }
+
+Réponse 201 : { "id": 2, "pourcentage": 55,
+                "description": "Conception terminée",
+                "dateDeclaration": "2026-12-28T11:20:05" }
+\end{lstlisting}
+
+\subsection{Client CSR}
+Le client est accessible à l'adresse \texttt{/csr}. Il contient cinq vues : tableau de bord, stages et suivi, étudiants, enseignants, entreprises. Le changement de vue ne recharge pas la page. Une seule fonction, \texttt{api()}, envoie toutes les requêtes et transforme les réponses d'erreur en exceptions JavaScript. Les données reçues sont insérées avec \texttt{textContent}, jamais comme du HTML, ce qui empêche l'exécution d'un script saisi dans un champ.
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.86\textwidth]{captures/csr-tableau.jpg}}
+\caption{Tableau de bord du client CSR}\label{fig:cap-csr}
+\end{figure}
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.86\textwidth]{captures/csr-formulaire.jpg}}
+\caption{Déclaration d'un avancement dans le client CSR}\label{fig:cap-csrform}
+\end{figure}
+\begin{figure}[H]
+\centering\fcolorbox{principal!30}{white}{\includegraphics[width=0.86\textwidth]{captures/csr-suivi.jpg}}
+\caption{Suivi du stage mis à jour sans rechargement de la page}\label{fig:cap-csrsuivi}
+\end{figure}

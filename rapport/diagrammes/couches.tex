@@ -1,6 +1,6 @@
 \begin{tikzpicture}[node distance=9mm]
-\node[afaire,minimum width=5.6cm] (mvc) {Contrôleurs MVC + Thymeleaf\\\scriptsize SSR, étudiant 1};
-\node[afaire,minimum width=5.6cm,right=8mm of mvc] (rest) {Contrôleurs REST + DTO\\\scriptsize CSR, étudiant 2};
+\node[boite,minimum width=5.6cm] (mvc) {Contrôleurs MVC + Thymeleaf\\\scriptsize interface SSR};
+\node[boite,minimum width=5.6cm,right=8mm of mvc] (rest) {Contrôleurs REST + DTO\\\scriptsize API JSON du client CSR};
 \node[boite,minimum width=12cm,below=of $(mvc.south)!0.5!(rest.south)$] (svc) {Services métier\\\scriptsize règles de gestion et transactions};
 \node[boite,minimum width=12cm,below=of svc] (rep) {Repositories Spring Data JPA};
 \node[boite,minimum width=12cm,below=of rep] (db) {Base MySQL};

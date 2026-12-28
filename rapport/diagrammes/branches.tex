@@ -1,0 +1,16 @@
+\begin{tikzpicture}[c/.style={circle,draw=principal,fill=clair,inner sep=2.6pt},f/.style={c,fill=principal},t/.style={font=\scriptsize,align=center},
+  br/.style={font=\scriptsize\ttfamily}]
+\draw[principal,thick] (0,0) -- (14.2,0);
+\draw[principal] (3.4,0) .. controls (4,0) and (4,1.6) .. (4.8,1.6) -- (7.2,1.6) .. controls (8,1.6) and (8,0) .. (8.6,0);
+\draw[principal] (3.4,0) .. controls (4,0) and (4,-1.6) .. (4.8,-1.6) -- (8.6,-1.6) .. controls (9.6,-1.6) and (9.6,0) .. (10.4,0);
+\node[c] at (0,0) {};\node[c] at (1.7,0) {};\node[c] at (3.4,0) {};
+\foreach \x in {4.8,6,7.2} \node[c] at (\x,1.6) {};
+\foreach \x in {5.4,7,8.6} \node[c] at (\x,-1.6) {};
+\node[f] at (8.6,0) {};\node[f] at (10.4,0) {};\node[c] at (12.3,0) {};\node[c] at (14.2,0) {};
+\node[t,above] at (1.7,.2) {socle métier\\(8 commits)};
+\node[br,above] at (6,1.8) {feature/ssr-thymeleaf (Mokhtar)};
+\node[br,below] at (7,-1.8) {feature/api-rest-csr (Taher)};
+\node[t,above] at (8.75,.2) {PR \#2};\node[t,above] at (10.4,.2) {PR \#3};
+\node[t,above] at (13.25,.2) {corrections\\et rapport};
+\node[br,left] at (-.25,0) {main};
+\end{tikzpicture}

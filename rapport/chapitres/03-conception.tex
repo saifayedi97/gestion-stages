@@ -2,9 +2,9 @@
 \section{Diagramme de paquetages}
 \begin{figure}[H]
 \centering\input{diagrammes/paquetages}
-\caption{Paquetages sous \texttt{tn.iit.stages} (pointillés : parties des étudiants 1 et 2)}\label{fig:paquetages}
+\caption{Paquetages sous \texttt{tn.iit.stages}}\label{fig:paquetages}
 \end{figure}
-La figure~\ref{fig:paquetages} représente les dépendances entre paquetages. Elles descendent toutes vers \texttt{model}, sans cycle. Ce découpage par couche reprend celui des ateliers et permet à chaque étudiant de travailler dans ses propres paquetages, ce qui limite les conflits Git. Pour garder le schéma lisible, le lien de \texttt{controller} et de \texttt{config} vers \texttt{model} n'est pas tracé.
+La figure~\ref{fig:paquetages} représente les dépendances entre paquetages. Elles descendent toutes vers \texttt{model}, sans cycle. Ce découpage par couche reprend celui des ateliers et permet à chaque étudiant de travailler dans ses propres paquetages, ce qui limite les conflits Git. Pour garder le schéma lisible, les liens des contrôleurs vers \texttt{exception} et \texttt{model}, et celui de \texttt{config} vers \texttt{model}, ne sont pas tracés.
 
 \section{Diagramme de classes : domaine}
 \begin{figure}[H]
@@ -40,7 +40,19 @@ Les services suivent les acteurs (figure~\ref{fig:services}) : \texttt{StageServ
 Chaque entité possède son repository (figure~\ref{fig:repositories}). Spring Data génère l'implémentation à partir du nom des méthodes. La seule requête JPQL écrite à la main est \texttt{compterParStatut()}, qui regroupe les stages par statut en une seule requête.
 
 \section{Diagramme de classes : couche présentation}
-\acompleter{étudiants 1 et 2}{Diagramme de classes des contrôleurs MVC (étudiant 1), puis des contrôleurs REST et des DTO (étudiant 2), chacun suivi d'un commentaire.}
+\subsection{Contrôleurs MVC}
+\begin{figure}[H]
+\centering\resizebox{\textwidth}{!}{\input{diagrammes/controleurs-mvc}}
+\caption{Contrôleurs MVC de l'interface SSR et services appelés}\label{fig:mvc}
+\end{figure}
+La figure~\ref{fig:mvc} montre un contrôleur par espace de travail. Chacun prépare le modèle, choisit une vue Thymeleaf et délègue toute décision aux services. Pour ne pas surcharger le schéma, seules les dépendances principales sont tracées : les pages de détail lisent aussi les listes fournies par les deux services de suivi. \texttt{MvcExceptionHandler} traduit les exceptions en pages d'erreur.
+
+\subsection{Contrôleurs REST et DTO}
+\begin{figure}[H]
+\centering\resizebox{\textwidth}{!}{\input{diagrammes/controleurs-rest}}
+\caption{Contrôleurs REST, DTO et gestion des erreurs}\label{fig:rest}
+\end{figure}
+Les contrôleurs REST (figure~\ref{fig:rest}) ne reçoivent et ne renvoient jamais d'entité. Un objet \texttt{...Request} porte les contraintes de validation et se convertit en entité avec \texttt{versEntite()} ; un objet \texttt{...Dto} se construit à partir de l'entité avec \texttt{depuis()}. Le format JSON reste ainsi indépendant du schéma de la base, et les relations \texttt{LAZY} ne sont jamais sérialisées par accident.
 
 \section{Diagramme de déploiement}
 \begin{figure}[H]
@@ -50,5 +62,15 @@ Chaque entité possède son repository (figure~\ref{fig:repositories}). Spring D
 La figure~\ref{fig:deploiement} montre que seul le port 8080 est publié. MySQL reste accessible uniquement depuis le réseau interne de Compose. Les données sont placées dans un volume et survivent à la suppression des conteneurs.
 
 \section{Diagrammes de séquence}
-\acompleter{étudiant 1}{Scénario SSR. Proposition : l'administrateur affecte un encadrant depuis un formulaire (navigateur, contrôleur MVC, \texttt{StageService.affecterEncadrant()}, repository, redirection, page Thymeleaf).}
-\acompleter{étudiant 2}{Scénario CSR. Proposition : l'étudiant déclare un avancement (client CSR, appel HTTP POST, contrôleur REST, \texttt{SuiviEtudiantService.declarerAvancement()}, repository, réponse JSON).}
+\subsection{Scénario SSR : affecter un encadrant}
+\begin{figure}[H]
+\centering\resizebox{\textwidth}{!}{\input{diagrammes/sequence-ssr}}
+\caption{Affectation d'un encadrant depuis l'interface SSR}\label{fig:seqssr}
+\end{figure}
+Après l'écriture, le contrôleur répond par une redirection et non par une page (figure~\ref{fig:seqssr}). C'est le schéma \emph{Post/Redirect/Get} : recharger la page ne renvoie pas le formulaire. Le message de confirmation passe par un attribut flash, conservé le temps d'une seule redirection. Si une règle est enfreinte, le même chemin affiche un message d'erreur. Les autres lectures nécessaires à la page de détail ne sont pas représentées.
+\subsection{Scénario CSR : déclarer un avancement}
+\begin{figure}[H]
+\centering\resizebox{\textwidth}{!}{\input{diagrammes/sequence-csr}}
+\caption{Déclaration d'un avancement depuis le client CSR}\label{fig:seqcsr}
+\end{figure}
+Ici, le serveur ne renvoie que des données (figure~\ref{fig:seqcsr}). Le navigateur construit l'affichage et ne recharge pas la page. Après l'ajout, le client relit le stage et les cinq listes du suivi ; seule celle des avancements figure sur le schéma. En cas de refus, il reçoit une réponse 400, 404 ou 409 et affiche le message dans le formulaire.
