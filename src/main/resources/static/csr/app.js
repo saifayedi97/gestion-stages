@@ -11,13 +11,15 @@ const state = {
   filters: { encadrantId: '', etudiantId: '' },
 };
 
-const STATUT_LABELS = {
+const LIBELLES = {
   PLANIFIE: 'Planifié',
   EN_COURS: 'En cours',
   TERMINE: 'Terminé',
   ANNULE: 'Annulé',
   A_FAIRE: 'À faire',
   VALIDEE: 'Validée',
+  OBSERVATION: 'Observation',
+  RECOMMANDATION: 'Recommandation',
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -58,8 +60,8 @@ async function api(url, options = {}) {
   };
   const res = await fetch(url, opts);
   if (res.status === 204) return null;
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  const isJson = (res.headers.get('Content-Type') || '').includes('json');
+  const data = isJson ? await res.json() : null;
   if (!res.ok) {
     const err = new Error(data?.message || `Erreur HTTP ${res.status}`);
     err.status = res.status;
@@ -72,7 +74,7 @@ async function api(url, options = {}) {
 function badge(code) {
   return el('span', {
     class: `badge badge-${String(code).toLowerCase()}`,
-    text: STATUT_LABELS[code] || code,
+    text: LIBELLES[code] || code,
   });
 }
 
@@ -298,7 +300,7 @@ async function loadStages() {
         el('td', { 'data-label': 'Statut' }, badge(s.statut)),
         el('td', { 'data-label': 'Actions' },
           el('div', { class: 'actions-row' },
-            el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Suivi', onclick: () => openStageDetail(s.id) }),
+            el('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Suivi', onclick: () => openStageDetail(s.id).catch((err) => showFeedback(err.message, 'error')) }),
             !s.clos ? el('button', { type: 'button', class: 'btn btn-secondary btn-sm', text: 'Modifier', onclick: () => editStage(s) }) : null,
             !s.clos ? el('button', { type: 'button', class: 'btn btn-secondary btn-sm', text: 'Encadrant', onclick: () => assignEncadrant(s) }) : null,
             el('button', { type: 'button', class: 'btn btn-danger btn-sm', text: 'Supprimer', onclick: () => deleteStage(s) })
@@ -429,7 +431,7 @@ async function loadStageSuivi(stage) {
       ...observations.map((o) =>
         el('div', { class: 'item-card' },
           el('div', {},
-            el('h4', { text: o.type }),
+            el('h4', { text: LIBELLES[o.type] || o.type }),
             el('p', { text: o.contenu }),
             el('p', { text: formatDateTime(o.dateCreation) })))
       )
@@ -641,9 +643,8 @@ function addObservation() {
       {
         name: 'type', label: 'Type', type: 'select', required: true,
         options: [
-          { value: 'REMARQUE', label: 'Remarque' },
-          { value: 'RECOMMANDATION', label: 'Recommandation' },
-          { value: 'ALERTE', label: 'Alerte' },
+          { value: 'OBSERVATION', label: LIBELLES.OBSERVATION },
+          { value: 'RECOMMANDATION', label: LIBELLES.RECOMMANDATION },
         ],
       },
       { name: 'contenu', label: 'Contenu', type: 'textarea', required: true },
@@ -891,7 +892,7 @@ function init() {
   $$('[data-jump]').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.jump)));
   $$('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-  $('#btn-refresh-dashboard').addEventListener('click', () => loadDashboard());
+  $('#btn-refresh-dashboard').addEventListener('click', () => switchView('dashboard'));
   $('#btn-new-stage').addEventListener('click', createStage);
   $('#btn-new-etudiant').addEventListener('click', () => openEtudiantModal());
   $('#btn-new-enseignant').addEventListener('click', () => openEnseignantModal());
@@ -907,11 +908,11 @@ function init() {
     e.preventDefault();
     state.filters.encadrantId = $('#filter-encadrant').value;
     state.filters.etudiantId = $('#filter-etudiant').value;
-    loadStages();
+    switchView('stages');
   });
   $('#btn-reset-filters').addEventListener('click', () => {
     state.filters = { encadrantId: '', etudiantId: '' };
-    loadStages();
+    switchView('stages');
   });
 
   $('#dynamic-form').addEventListener('submit', (e) => currentFormHandler && currentFormHandler(e));

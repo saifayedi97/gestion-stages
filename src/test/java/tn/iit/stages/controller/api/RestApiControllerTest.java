@@ -3,6 +3,7 @@ package tn.iit.stages.controller.api;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -31,11 +32,13 @@ import tn.iit.stages.JeuDeTest;
 import tn.iit.stages.model.Enseignant;
 import tn.iit.stages.model.Entreprise;
 import tn.iit.stages.model.Etudiant;
+import tn.iit.stages.model.Reunion;
 import tn.iit.stages.model.Stage;
 import tn.iit.stages.service.EnseignantService;
 import tn.iit.stages.service.EntrepriseService;
 import tn.iit.stages.service.EtudiantService;
 import tn.iit.stages.service.StageService;
+import tn.iit.stages.service.SuiviEncadrantService;
 
 /** Tests d'intégration MockMvc de l'API REST et du point d'entrée CSR. */
 @SpringBootTest
@@ -56,6 +59,8 @@ class RestApiControllerTest {
     private EntrepriseService entrepriseService;
     @Autowired
     private StageService stageService;
+    @Autowired
+    private SuiviEncadrantService suiviEncadrantService;
 
     private Etudiant etudiant;
     private Enseignant enseignant;
@@ -256,5 +261,38 @@ class RestApiControllerTest {
         mockMvc.perform(get("/csr/index.html"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Gestion des stages")));
+    }
+
+    @Test
+    void typeObservationInconnuRenvoie400SansDetailInterne() throws Exception {
+        stageService.affecterEncadrant(stage.getId(), enseignant.getId());
+
+        mockMvc.perform(post("/api/stages/" + stage.getId() + "/observations")
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "enseignantId", enseignant.getId(),
+                                "type", "ALERTE",
+                                "contenu", "Type absent de l'énumération"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", not(containsString("tn.iit"))));
+    }
+
+    @Test
+    void reunionDUnAutreStageRenvoie404() throws Exception {
+        Stage autreStage = demarrerUnAutreStage("API-02");
+        Reunion reunion = suiviEncadrantService.planifierReunion(autreStage.getId(), enseignant.getId(),
+                new Reunion(LocalDateTime.now().plusDays(1), "Salle A1", "Point d'avancement"));
+        stageService.affecterEncadrant(stage.getId(), enseignant.getId());
+
+        mockMvc.perform(delete("/api/stages/" + stage.getId() + "/reunions/" + reunion.getId())
+                        .param("enseignantId", enseignant.getId().toString()))
+                .andExpect(status().isNotFound());
+    }
+
+    private Stage demarrerUnAutreStage(String matricule) {
+        Etudiant autre = etudiantService.creer(JeuDeTest.etudiant(matricule));
+        Stage autreStage = stageService.creer(JeuDeTest.stage(), autre.getId(), entreprise.getId());
+        stageService.affecterEncadrant(autreStage.getId(), enseignant.getId());
+        return stageService.demarrer(autreStage.getId());
     }
 }
