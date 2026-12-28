@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des stages — Client CSR</title>
+  <link rel="stylesheet" href="/csr/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">IIT</span>
+        <div>
+          <p class="brand-title">Gestion des stages</p>
+          <p class="brand-sub">Interface CSR · API REST</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Navigation principale">
+        <button type="button" class="nav-btn is-active" data-view="dashboard" aria-current="page">Tableau de bord</button>
+        <button type="button" class="nav-btn" data-view="stages">Stages &amp; suivi</button>
+        <button type="button" class="nav-btn" data-view="etudiants">Étudiants</button>
+        <button type="button" class="nav-btn" data-view="enseignants">Enseignants</button>
+        <button type="button" class="nav-btn" data-view="entreprises">Entreprises</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+
+    <!-- Tableau de bord -->
+    <section id="view-dashboard" class="view" aria-labelledby="title-dashboard">
+      <div class="section-header">
+        <div>
+          <h1 id="title-dashboard">Tableau de bord</h1>
+          <p class="muted">Synthèse temps réel via l'API REST <code>/api/stages/statistiques</code>.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-refresh-dashboard">Actualiser</button>
+      </div>
+
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Stages récents</h2>
+          <button type="button" class="btn btn-secondary" data-jump="stages">Voir tous les stages</button>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="caption-recent-stages">
+          <table class="data-table" id="table-recent-stages">
+            <caption id="caption-recent-stages" class="visually-hidden">Liste des stages récents</caption>
+            <thead>
+              <tr>
+                <th scope="col">Sujet</th>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Entreprise</th>
+                <th scope="col">Encadrant</th>
+                <th scope="col">Statut</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Stages & suivi -->
+    <section id="view-stages" class="view" aria-labelledby="title-stages" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="title-stages">Stages et suivi</h1>
+          <p class="muted">Créer un stage, affecter un encadrant, piloter son cycle de vie et gérer le suivi complet.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-new-stage">+ Nouveau stage</button>
+      </div>
+
+      <search class="filter-bar">
+        <form id="form-stage-filters" class="filter-form">
+          <div class="field-inline">
+            <label for="filter-encadrant">Encadrant</label>
+            <select id="filter-encadrant" name="encadrantId">
+              <option value="">Tous les encadrants</option>
+            </select>
+          </div>
+          <div class="field-inline">
+            <label for="filter-etudiant">Étudiant</label>
+            <select id="filter-etudiant" name="etudiantId">
+              <option value="">Tous les étudiants</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary">Filtrer</button>
+          <button type="button" class="btn btn-ghost" id="btn-reset-filters">Réinitialiser</button>
+        </form>
+      </search>
+
+      <section class="card">
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="caption-stages">
+          <table class="data-table" id="table-stages">
+            <caption id="caption-stages" class="visually-hidden">Liste complète des stages</caption>
+            <thead>
+              <tr>
+                <th scope="col">Sujet</th>
+                <th scope="col">Période</th>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Entreprise</th>
+                <th scope="col">Encadrant</th>
+                <th scope="col">Statut</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Panneau de détail & suivi d'un stage -->
+      <section id="stage-detail-panel" class="card detail-panel" aria-labelledby="detail-stage-title" hidden>
+        <div class="card-header">
+          <div>
+            <h2 id="detail-stage-title">Suivi du stage</h2>
+            <p id="detail-stage-meta" class="muted"></p>
+          </div>
+          <div class="actions-row" id="detail-stage-lifecycle"></div>
+        </div>
+
+        <p id="detail-stage-description" class="stage-description"></p>
+
+        <div class="suivi-tabs" role="tablist" aria-label="Sections du suivi">
+          <button type="button" role="tab" class="tab-btn is-active" data-tab="etapes" aria-selected="true">Étapes</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="reunions" aria-selected="false">Réunions</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="observations" aria-selected="false">Observations</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="avancements" aria-selected="false">Avancements</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="livrables" aria-selected="false">Livrables</button>
+        </div>
+
+        <div id="tab-etapes" class="tab-panel" role="tabpanel">
+          <div class="panel-toolbar">
+            <h3>Étapes du stage (encadrant)</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-etape">+ Ajouter une étape</button>
+          </div>
+          <div id="list-etapes" class="item-list"></div>
+        </div>
+
+        <div id="tab-reunions" class="tab-panel" role="tabpanel" hidden>
+          <div class="panel-toolbar">
+            <h3>Réunions de suivi (encadrant)</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-reunion">+ Planifier une réunion</button>
+          </div>
+          <div id="list-reunions" class="item-list"></div>
+        </div>
+
+        <div id="tab-observations" class="tab-panel" role="tabpanel" hidden>
+          <div class="panel-toolbar">
+            <h3>Observations &amp; recommandations (encadrant)</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-observation">+ Ajouter une observation</button>
+          </div>
+          <div id="list-observations" class="item-list"></div>
+        </div>
+
+        <div id="tab-avancements" class="tab-panel" role="tabpanel" hidden>
+          <div class="panel-toolbar">
+            <h3>Avancements déclarés (étudiant)</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-avancement">+ Déclarer un avancement</button>
+          </div>
+          <div id="list-avancements" class="item-list"></div>
+        </div>
+
+        <div id="tab-livrables" class="tab-panel" role="tabpanel" hidden>
+          <div class="panel-toolbar">
+            <h3>Livrables déposés (étudiant)</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-livrable">+ Déposer un livrable</button>
+          </div>
+          <div id="list-livrables" class="item-list"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Étudiants -->
+    <section id="view-etudiants" class="view" aria-labelledby="title-etudiants" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="title-etudiants">Étudiants</h1>
+          <p class="muted">Référentiel des étudiants stagiaires.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-new-etudiant">+ Nouvel étudiant</button>
+      </div>
+      <section class="card">
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="caption-etudiants">
+          <table class="data-table" id="table-etudiants">
+            <caption id="caption-etudiants" class="visually-hidden">Liste des étudiants</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nom complet</th>
+                <th scope="col">Matricule</th>
+                <th scope="col">Email</th>
+                <th scope="col">Filière</th>
+                <th scope="col">Niveau</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Enseignants -->
+    <section id="view-enseignants" class="view" aria-labelledby="title-enseignants" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="title-enseignants">Enseignants encadrants</h1>
+          <p class="muted">Référentiel des enseignants pouvant encadrer des stages.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-new-enseignant">+ Nouvel enseignant</button>
+      </div>
+      <section class="card">
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="caption-enseignants">
+          <table class="data-table" id="table-enseignants">
+            <caption id="caption-enseignants" class="visually-hidden">Liste des enseignants</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nom complet</th>
+                <th scope="col">Email</th>
+                <th scope="col">Département</th>
+                <th scope="col">Spécialité</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Entreprises -->
+    <section id="view-entreprises" class="view" aria-labelledby="title-entreprises" hidden>
+      <div class="section-header">
+        <div>
+          <h1 id="title-entreprises">Entreprises d'accueil</h1>
+          <p class="muted">Partenaires accueillant les étudiants en stage.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-new-entreprise">+ Nouvelle entreprise</button>
+      </div>
+      <section class="card">
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="caption-entreprises">
+          <table class="data-table" id="table-entreprises">
+            <caption id="caption-entreprises" class="visually-hidden">Liste des entreprises</caption>
+            <thead>
+              <tr>
+                <th scope="col">Raison sociale</th>
+                <th scope="col">Secteur</th>
+                <th scope="col">Ville</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Dialogue générique de formulaire -->
+  <dialog id="modal-form" class="modal" aria-labelledby="modal-form-title">
+    <div class="modal-header">
+      <h1 id="modal-form-title">Formulaire</h1>
+      <button type="button" class="btn-icon" id="btn-close-modal-form" aria-label="Fermer">&times;</button>
+    </div>
+    <div id="modal-form-error" class="modal-error" role="alert" hidden></div>
+    <form id="dynamic-form" method="post" novalidate>
+      <div id="dynamic-form-fields" class="form-stack"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-modal-form">Annuler</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-modal-form">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialogue de confirmation -->
+  <dialog id="modal-confirm" class="modal modal-sm" aria-labelledby="modal-confirm-title">
+    <h1 id="modal-confirm-title">Confirmer l'action</h1>
+    <p id="modal-confirm-message" class="muted"></p>
+    <form method="dialog" class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Annuler</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Confirmer</button>
+    </form>
+  </dialog>
+
+  <script src="/csr/app.js" defer></script>
+</body>
+</html>
