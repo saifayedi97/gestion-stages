@@ -35,7 +35,7 @@ Le fichier \texttt{compose.yaml} déclare deux services :
 \item \texttt{db} : MySQL 8.4, avec un volume pour les données et un contrôle de santé ;
 \item \texttt{app} : l'application, qui attend que MySQL soit prêt avant de démarrer.
 \end{itemize}
-Le mot de passe se trouve dans un fichier \texttt{.env}, exclu du dépôt Git.
+Le mot de passe se trouve dans un fichier \texttt{.env}, exclu du dépôt Git. Il permet aussi de changer le port de l'application (\texttt{APP\_PORT}) et d'activer un troisième conteneur facultatif, Adminer, qui affiche la base dans le navigateur (\texttt{COMPOSE\_PROFILES=outils}). Ce conteneur n'est accessible que depuis le poste local.
 
 \section{Vérification automatique}
 À chaque push sur \texttt{main} et à chaque Pull Request, GitHub Actions exécute deux contrôles, décrits dans \texttt{.github/workflows/verification.yml} :

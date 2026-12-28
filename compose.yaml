@@ -26,7 +26,18 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: demo
     ports:
-      - "8080:8080"
+      - "${APP_PORT:-8080}:8080"
+
+  # Consultation de la base dans le navigateur : docker compose --profile outils up
+  adminer:
+    image: adminer
+    profiles: [outils]
+    depends_on:
+      - db
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8091}:8080"
 
 volumes:
   donnees-mysql:

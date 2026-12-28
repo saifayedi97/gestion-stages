@@ -25,6 +25,11 @@ cp .env.example .env      # puis choisir un mot de passe dans .env
 docker compose up --build
 ```
 
+Options à activer dans `.env` :
+
+- `APP_PORT=8090` : change le port de l'application si 8080 est déjà utilisé ;
+- `COMPOSE_PROFILES=outils` : lance aussi Adminer pour consulter MySQL sur <http://localhost:8091> (serveur `db`, utilisateur `stages`, base `gestion_stages`, mot de passe de `.env`).
+
 **Sans Docker ni MySQL** (Java 17, base H2 en mémoire et données de démo) :
 
 ```bash
