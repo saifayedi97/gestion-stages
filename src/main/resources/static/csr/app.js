@@ -78,9 +78,14 @@ function badge(code) {
   });
 }
 
+function formatDate(iso) {
+  if (!iso) return '—';
+  return iso.slice(0, 10).split('-').reverse().join('/');
+}
+
 function formatDateTime(iso) {
   if (!iso) return '—';
-  return iso.replace('T', ' ').slice(0, 16);
+  return `${formatDate(iso)} ${iso.slice(11, 16)}`;
 }
 
 // --- Confirm dialog ---
@@ -293,7 +298,7 @@ async function loadStages() {
     ...state.stages.map((s) =>
       el('tr', {},
         el('th', { scope: 'row', text: s.sujet }),
-        el('td', { 'data-label': 'Période', text: `${s.dateDebut} → ${s.dateFin}` }),
+        el('td', { 'data-label': 'Période', text: `${formatDate(s.dateDebut)} → ${formatDate(s.dateFin)}` }),
         el('td', { 'data-label': 'Étudiant', text: s.etudiant.nomComplet }),
         el('td', { 'data-label': 'Entreprise', text: s.entreprise.raisonSociale }),
         el('td', { 'data-label': 'Encadrant', text: s.encadrant ? s.encadrant.nomComplet : 'Non affecté' }),
@@ -326,7 +331,7 @@ async function openStageDetail(stageId) {
   $('#detail-stage-meta').textContent =
     `${stage.etudiant.nomComplet} · ${stage.entreprise.raisonSociale} · ` +
     `Encadrant : ${stage.encadrant ? stage.encadrant.nomComplet : 'Non affecté'} · ` +
-    `${stage.dateDebut} → ${stage.dateFin}`;
+    `${formatDate(stage.dateDebut)} → ${formatDate(stage.dateFin)}`;
   $('#detail-stage-description').textContent = stage.description || '';
 
   const lifecycle = $('#detail-stage-lifecycle');
@@ -375,7 +380,7 @@ async function loadStageSuivi(stage) {
         el('div', { class: 'item-card' },
           el('div', {},
             el('h4', { text: `${e.ordre}. ${e.titre}` }),
-            el('p', { text: `Échéance : ${e.dateLimite || '—'}${e.dateValidation ? ` · Validée le ${e.dateValidation}` : ''}` })),
+            el('p', { text: `Échéance : ${formatDate(e.dateLimite)}${e.dateValidation ? ` · Validée le ${formatDate(e.dateValidation)}` : ''}` })),
           el('div', { class: 'actions-row' },
             badge(e.statut),
             e.statut === 'A_FAIRE' && stage.encadrant && !stage.clos

@@ -278,6 +278,7 @@ a.nav-btn {
 }
 
 .data-table th {
+  text-align: start;
   background: var(--surface-alt);
   color: var(--muted);
   font-size: 0.8rem;
@@ -299,6 +300,8 @@ a.nav-btn {
 }
 
 .data-table tbody th {
+  min-inline-size: 11rem;
+  white-space: normal;
   font-weight: 600;
   text-transform: none;
   letter-spacing: normal;
@@ -459,8 +462,13 @@ a.nav-btn {
   cursor: pointer;
 }
 
+.data-table .actions-row {
+  min-inline-size: 13rem;
+}
+
 .actions-row {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
